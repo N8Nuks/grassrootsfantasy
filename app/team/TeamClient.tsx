@@ -1200,6 +1200,8 @@ export default function TeamClient({ teamName, clubName, avatar, clubs, cards, i
             eligible={(cardId, slot) => { const c = cardById.get(cardId); return !!c && isEligible(c, slot) }}
             onAssign={placeFromField}
             onClear={clearSlot}
+            points={thisRoundPoints}
+            pointsLabel={thisRoundLabel}
             onOpenCard={cardId => { const c = cardById.get(cardId); if (c) { setDetailFace('rounds'); setDetailCard(c) } }}
           />
           {message && <p className="text-sm text-center mt-4" style={{ color: message.includes('saved') ? T.accent : '#FF6B6B' }}>{message}</p>}

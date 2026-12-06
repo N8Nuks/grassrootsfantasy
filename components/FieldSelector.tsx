@@ -49,7 +49,7 @@ function mainIndex(positions: string[]): number {
 const CAPTAIN_GOLD = '#FFD700'
 const VICE_SILVER = '#C9D2DE'
 
-export default function FieldSelector({ grade, siteTheme, cards, slots, unavailable, captainId, viceCaptainId, eligible, onAssign, onClear, onOpenCard }: {
+export default function FieldSelector({ grade, siteTheme, cards, slots, unavailable, captainId, viceCaptainId, eligible, onAssign, onClear, onOpenCard, points, pointsLabel }: {
   grade: Grade
   siteTheme: string
   cards: FieldSelectorCard[]
@@ -61,6 +61,8 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
   onAssign: (slot: string, cardId: string) => void
   onClear: (slot: string) => void
   onOpenCard: (cardId: string) => void
+  points: Record<string, number>                        // player id -> points in the latest scored round
+  pointsLabel: string | null                            // e.g. "Rd 9"; null before any round is scored
 }) {
   const T = theme(grade, siteTheme)
   const dirt = grade === 'mens' ? '#8A6A3B' : '#33507F'
@@ -155,6 +157,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
     const lit = isSel || isTarget
     const isOut = !!c && unavailable.has(c.playerId)
     const band = c && captainId === c.id ? 'C' : c && viceCaptainId === c.id ? 'VC' : null
+    const pts = c ? points[c.playerId] : undefined
     return (
       <button key={slot} type="button" data-slot={slot} onClick={() => tapSlot(slot)}
         aria-label={`${LABELS[slot] ?? slot}${c ? `, ${c.name}` : ', empty'}`}
@@ -177,6 +180,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
         }}>
         <span className="font-black" style={{ fontSize: '9px', letterSpacing: '0.08em', lineHeight: 1, color: T.accent }}>
           {LABELS[slot] ?? slot}
+          {pts != null && <span style={{ color: T.text, marginLeft: '5px', letterSpacing: 0, fontSize: '10px' }}>{pts}</span>}
         </span>
         <span className="font-black uppercase truncate" style={{ fontSize: '10px', lineHeight: 1, maxWidth: '100%', color: c ? T.text : T.textDim, opacity: isOut ? 0.5 : 1 }}>
           {c ? last(c) : 'Empty'}
@@ -207,6 +211,9 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
     <div style={{ maxWidth: '640px', marginLeft: 'auto', marginRight: 'auto' }}>
       <div className="flex items-center justify-between" style={{ minHeight: '32px', gap: '10px', marginBottom: '8px' }}>
         <p className="text-[11px] font-black" style={{ color: note ? '#FF9B9B' : T.accent }}>{hint}</p>
+        {!canClear && pointsLabel && (
+          <span className="text-[10px] font-black uppercase tracking-widest shrink-0" style={{ color: T.textDim }}>{pointsLabel} pts</span>
+        )}
         {canClear && (
           <button type="button" onClick={() => { onClear(sel!); setSel(null) }}
             className="text-[10px] font-black uppercase tracking-widest rounded-full shrink-0"
@@ -291,7 +298,12 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
                       opacity: dragging ? 0.4 : ok ? (isOut ? 0.55 : 1) : 0.3,
                       cursor: ok ? 'grab' : 'not-allowed',
                     }}>
-                    <span className="block truncate" style={{ fontSize: '9px', lineHeight: 1.2, color: T.textDim }}>{first(c)}</span>
+                    <span className="flex items-baseline justify-between" style={{ gap: '4px' }}>
+                      <span className="truncate" style={{ fontSize: '9px', lineHeight: 1.2, color: T.textDim }}>{first(c)}</span>
+                      {points[c.playerId] != null && (
+                        <span className="font-black shrink-0" style={{ fontSize: '11px', lineHeight: 1, color: T.text }}>{points[c.playerId]}</span>
+                      )}
+                    </span>
                     <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, fontFamily: 'var(--font-heading)', color: lit ? T.accent : T.text }}>
                       {last(c)}
                     </span>
