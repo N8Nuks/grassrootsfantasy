@@ -340,7 +340,7 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
             {relievers.map((r, i) => marker(`P2:${i}`, 'RELIEF', r))}
             {editable && marker('P2:new', 'RELIEF', undefined, undefined, 'Add')}
             {marker('DR:0', 'DR', runners[0], undefined, editable ? 'Add' : 'Empty')}
-            {marker('DR:1', 'DR', runners[1], undefined, editable ? 'Add' : 'Empty')}
+            {runners[1] && marker('DR:1', 'DR', runners[1])}
           </div>
 
           {noSpot.length > 0 && (
@@ -379,8 +379,8 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
                     style={{
                       flex: 'none', width: '100%', minWidth: 0, padding: '6px 7px', borderRadius: '8px',
                       touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none',
-                      background: lit ? `${BLUE}14` : teamKeys.has(e.key) ? '#F7F9FF' : '#FFFFFF',
-                      border: lit ? `1.5px solid ${BLUE}` : `1px solid ${LINE}`,
+                      background: lit ? `${BLUE}14` : teamKeys.has(e.key) ? '#EEF3FF' : '#FFFFFF',
+                      border: teamKeys.has(e.key) ? `2.5px solid ${BLUE}` : lit ? `1.5px solid ${BLUE}` : `1px solid ${LINE}`,
                       opacity: dragging ? 0.4 : flagged ? 0.45 : 1,
                       cursor: ok ? 'grab' : 'default',
                     }}>
