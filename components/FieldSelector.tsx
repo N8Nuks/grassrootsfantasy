@@ -188,13 +188,13 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
         </span>
         {pts != null && (
           <span className="font-black flex items-center justify-center"
-            style={{ position: 'absolute', top: '-7px', left: '-4px', minWidth: '18px', height: '16px', padding: '0 5px', borderRadius: '999px', fontSize: '10px', lineHeight: 1, color: '#141210', background: POINTS_CREAM }}>
+            style={{ position: 'absolute', top: '-7px', right: '-4px', minWidth: '18px', height: '16px', padding: '0 5px', borderRadius: '999px', fontSize: '10px', lineHeight: 1, color: '#141210', background: POINTS_CREAM }}>
             {pts}
           </span>
         )}
         {band && (
           <span className="font-black flex items-center justify-center"
-            style={{ position: 'absolute', top: '-6px', right: '-4px', minWidth: '16px', height: '16px', padding: '0 3px', borderRadius: '999px', fontSize: '8px', color: '#141210', background: band === 'C' ? CAPTAIN_GOLD : VICE_SILVER }}>
+            style={{ position: 'absolute', top: '-6px', left: '-4px', minWidth: '16px', height: '16px', padding: '0 3px', borderRadius: '999px', fontSize: '8px', color: '#141210', background: band === 'C' ? CAPTAIN_GOLD : VICE_SILVER }}>
             {band}
           </span>
         )}
