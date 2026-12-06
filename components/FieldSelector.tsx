@@ -10,7 +10,7 @@ import { splitName } from '@/lib/names'
 // Then tap a lit name, or drag it across onto the position.
 // Non-fielding slots (DP, P(B), DR, bench, reserves) sit in the dugout under the field.
 
-export type FieldSelectorCard = { id: string; playerId: string; name: string; positions: string[] }
+export type FieldSelectorCard = { id: string; playerId: string; name: string; positions: string[]; stats?: Record<string, number> }
 type SlotState = { slot: string; card_id: string; batting_order: number | null }
 
 // Positions as a percentage of the field box (180 x 205 drawing) — placed by Nate, Dec 2026
@@ -36,15 +36,10 @@ const LABELS: Record<string, string> = {
   RES1: 'R1', RES2: 'R2', RES3: 'R3', RES4: 'R4', RES5: 'R5',
 }
 
-// Squad list order: by main (first listed) position, then surname
 const POSITION_ORDER = ['P', 'C', 'B1', 'B2', 'B3', 'SS', 'LF', 'CF', 'RF']
-function mainIndex(positions: string[]): number {
-  for (const p of positions) {
-    const i = POSITION_ORDER.indexOf(p)
-    if (i >= 0) return i
-  }
-  return 99
-}
+// Squad list order: the twelve starting slots first, in this order, then
+// everyone else (bench, reserves, spare cards) by season fantasy points
+const STARTER_ORDER = [...POSITION_ORDER, 'DP', 'PB', 'DR']
 
 const CAPTAIN_GOLD = '#FFD700'
 const VICE_SILVER = '#C9D2DE'
@@ -85,8 +80,15 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
   const last = (c: FieldSelectorCard) => splitName(c.name).last || c.name
   const first = (c: FieldSelectorCard) => splitName(c.name).first
 
+  const starterRank = (c: FieldSelectorCard) => STARTER_ORDER.indexOf(slotByCard.get(c.id) ?? '')
+  const seasonPoints = (c: FieldSelectorCard) => Number(c.stats?.season_points ?? 0)
   const squad = [...cards].sort((a, b) => {
-    const d = mainIndex(a.positions) - mainIndex(b.positions)
+    const ra = starterRank(a)
+    const rb = starterRank(b)
+    if (ra >= 0 && rb >= 0) return ra - rb
+    if (ra >= 0) return -1
+    if (rb >= 0) return 1
+    const d = seasonPoints(b) - seasonPoints(a)
     return d !== 0 ? d : last(a).localeCompare(last(b))
   })
 
