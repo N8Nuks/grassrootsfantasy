@@ -534,6 +534,7 @@ function DayLineup(props: DayProps) {
             onPutExtra={putInExtra}
             onRemoveReliever={removeReliever}
             onRemoveRunner={removeRunner}
+            onToggleOut={toggleOut}
             onNote={text => setMsg({ ok: false, text })}
           />
         )}

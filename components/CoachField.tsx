@@ -42,7 +42,7 @@ const GROUP_SPOTS: Record<string, string[]> = {
 }
 const orderLabel = (i: number) => (i === 9 ? 'FL' : String(i + 1))
 
-export default function CoachField({ batters, relievers, runners, squad, editable, isOut, onSwapOrder, onReplaceBatter, onSetPositions, onAddBatter, onRemoveBatter, onPutExtra, onRemoveReliever, onRemoveRunner, onNote }: {
+export default function CoachField({ batters, relievers, runners, squad, editable, isOut, onSwapOrder, onReplaceBatter, onSetPositions, onAddBatter, onRemoveBatter, onPutExtra, onRemoveReliever, onRemoveRunner, onToggleOut, onNote }: {
   batters: Entry[]
   relievers: Entry[]
   runners: Entry[]
@@ -57,10 +57,12 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
   onPutExtra: (kind: 'r' | 'd', index: number | null, key: string) => void // relief pitcher or DR, from the squad
   onRemoveReliever: (index: number) => void
   onRemoveRunner: (index: number) => void
+  onToggleOut: (e: Entry) => void                                          // unavailable for the round, or available again
   onNote: (text: string) => void
 }) {
   const [sel, setSel] = useState<string | null>(null)     // the spot waiting for a player
   const [pick, setPick] = useState<string | null>(null)   // the batter whose number is picked
+  const [openRow, setOpenRow] = useState<string | null>(null)   // the squad name showing its availability button
   const [ghost, setGhost] = useState<{ key: string; x: number; y: number } | null>(null)
   const [, setTick] = useState(0)
   const remembered = useRef<Record<string, string>>({})   // batter key -> the spot they hold this visit
@@ -183,7 +185,13 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
 
   function tapName(key: string) {
     if (justDragged.current) { justDragged.current = false; return }
-    if (!sel) { onNote('Tap a position first, or drag this name onto the field.'); return }
+    if (!sel) {
+      // No position waiting: a tap opens that player's availability button
+      const who = byKey(key)
+      if (who && who.player_id) setOpenRow(prev => (prev === key ? null : key))
+      else onNote('Tap a position first, or drag this name onto the field.')
+      return
+    }
     place(sel, key)
   }
 
@@ -276,7 +284,7 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
       ? `${last(pickEntry)} bats ${orderLabel(batIndex(pickEntry.key))}. Tap another number to swap.`
       : sel
         ? `${targetLabel(sel)} selected. Tap or drag a name to put them there.`
-        : 'Tap a position to fill it, or a number to change the batting order.'
+        : 'Tap a position to fill it, a number to change the order, or a name to mark them unavailable.'
 
   const label = (text: string) => (
     <p className="font-black uppercase" style={{ fontSize: '9px', letterSpacing: '0.2em', color: `${INK}73`, margin: '14px 0 12px' }}>{text}</p>
@@ -358,12 +366,13 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
             <div className="flex flex-col" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 5px 8px', gap: '4px' }}>
               {everyone.map(e => {
                 const flagged = isOut(e)
-                const ok = editable && !flagged
-                const lit = !!sel && ok
+                const ok = editable
+                const lit = !!sel && ok && !flagged
                 const tagText = rowTag(e)
                 const dragging = ghost?.key === e.key
                 return (
-                  <button key={e.key} type="button" disabled={!ok}
+                  <div key={e.key} style={{ flex: 'none' }}>
+                  <button type="button" disabled={!ok}
                     onPointerDown={ev => startDrag(e.key, ev)}
                     onClick={() => tapName(e.key)}
                     className="text-left"
@@ -388,6 +397,18 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
                       )}
                     </span>
                   </button>
+                  {editable && openRow === e.key && e.player_id && (
+                    <button type="button" onClick={() => { onToggleOut(e); setOpenRow(null) }}
+                      className="font-black uppercase"
+                      style={{
+                        width: '100%', marginTop: '3px', padding: '9px 4px', borderRadius: '8px',
+                        fontSize: '9px', letterSpacing: '0.06em', lineHeight: 1.2, background: '#FFFFFF',
+                        color: flagged ? BLUE : RED, border: `1px solid ${flagged ? BLUE : RED}`,
+                      }}>
+                      {flagged ? 'Mark available' : 'Mark unavailable'}
+                    </button>
+                  )}
+                  </div>
                 )
               })}
             </div>
