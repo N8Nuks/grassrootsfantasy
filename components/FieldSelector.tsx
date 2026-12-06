@@ -15,14 +15,14 @@ type SlotState = { slot: string; card_id: string; batting_order: number | null }
 
 // Positions as a percentage of the field box (180 x 205 drawing) — placed by Nate, Dec 2026
 const FIELD_SLOTS: { slot: string; x: number; y: number }[] = [
-  { slot: 'CF', x: 48, y: 19 },
-  { slot: 'LF', x: 19, y: 28 },
-  { slot: 'RF', x: 79, y: 28 },
-  { slot: 'SS', x: 20, y: 45 },
-  { slot: 'B2', x: 79, y: 45 },
-  { slot: 'B3', x: 20, y: 65 },
-  { slot: 'B1', x: 79, y: 66 },
-  { slot: 'P', x: 50, y: 55 },
+  { slot: 'CF', x: 49, y: 20 },
+  { slot: 'LF', x: 20, y: 30 },
+  { slot: 'RF', x: 79, y: 29 },
+  { slot: 'SS', x: 21, y: 47 },
+  { slot: 'B2', x: 78, y: 46 },
+  { slot: 'B3', x: 20, y: 68 },
+  { slot: 'B1', x: 78, y: 67 },
+  { slot: 'P', x: 49, y: 57 },
   { slot: 'C', x: 49, y: 86 },
 ]
 const SPECIAL_SLOTS = ['DP', 'PB', 'DR']
