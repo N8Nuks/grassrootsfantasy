@@ -45,6 +45,29 @@ const CAPTAIN_GOLD = '#FFD700'
 const VICE_SILVER = '#C9D2DE'
 // Round points wear the same cream pill on every theme, so they never blend into an accent
 const POINTS_CREAM = '#F5F1E8'
+// A zero wears a faded pill so real scores catch the eye first
+const pillStyle = (pts: number) => (pts === 0
+  ? { color: '#F5F1E8B3', background: '#F5F1E833' }
+  : { color: '#141210', background: POINTS_CREAM })
+
+// Some themes have an accent too dark to read on a dark marker (maroon).
+// Take the first candidate with enough contrast against the marker; else cream.
+function luminance(hex: string): number | null {
+  const m = /^#([0-9a-f]{6})/i.exec(hex.trim())
+  if (!m) return null
+  const n = parseInt(m[1], 16)
+  const lin = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4) }
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+}
+function readable(candidates: (string | undefined | null)[]): string {
+  const marker = luminance('#141210') ?? 0
+  for (const c of candidates) {
+    if (typeof c !== 'string') continue
+    const l = luminance(c)
+    if (l !== null && (l + 0.05) / (marker + 0.05) >= 3) return c
+  }
+  return POINTS_CREAM
+}
 
 export default function FieldSelector({ grade, siteTheme, cards, slots, unavailable, captainId, viceCaptainId, eligible, onAssign, onClear, onOpenCard, points, pointsLabel }: {
   grade: Grade
@@ -65,6 +88,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
   const dirt = '#8A6A3B'
   const grass = '#1F5132'
   const line = '#F5F1E850'
+  const bright = readable([T.accent, T.electric, T.button])
 
   const [sel, setSel] = useState<string | null>(null)
   const [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null)
@@ -182,7 +206,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
           opacity: isBlocked ? 0.35 : 1,
           cursor: 'pointer',
         }}>
-        <span className="font-black" style={{ fontSize: '9px', letterSpacing: '0.08em', lineHeight: 1, color: T.accent }}>
+        <span className="font-black" style={{ fontSize: '9px', letterSpacing: '0.08em', lineHeight: 1, color: bright }}>
           {LABELS[slot] ?? slot}
         </span>
         <span className="font-black uppercase truncate" style={{ fontSize: '10px', lineHeight: 1, maxWidth: '100%', color: c ? T.text : T.textDim, opacity: isOut ? 0.5 : 1 }}>
@@ -190,7 +214,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
         </span>
         {pts != null && (
           <span className="font-black flex items-center justify-center"
-            style={{ position: 'absolute', top: '-7px', right: '-4px', minWidth: '18px', height: '16px', padding: '0 5px', borderRadius: '999px', fontSize: '10px', lineHeight: 1, color: '#141210', background: POINTS_CREAM }}>
+            style={{ position: 'absolute', top: '-7px', right: '-4px', minWidth: '18px', height: '16px', padding: '0 5px', borderRadius: '999px', fontSize: '10px', lineHeight: 1, ...pillStyle(pts) }}>
             {pts}
           </span>
         )}
@@ -219,7 +243,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
   return (
     <div style={{ maxWidth: '640px', marginLeft: 'auto', marginRight: 'auto' }}>
       <div className="flex items-center justify-between" style={{ minHeight: '32px', gap: '10px', marginBottom: '8px' }}>
-        <p className="text-[11px] font-black" style={{ color: note ? '#FF9B9B' : T.accent }}>{hint}</p>
+        <p className="text-[11px] font-black" style={{ color: note ? '#FF9B9B' : bright }}>{hint}</p>
         {!canClear && pointsLabel && (
           <span className="text-[10px] font-black uppercase tracking-widest shrink-0" style={{ color: T.textDim }}>{pointsLabel} pts</span>
         )}
@@ -310,10 +334,10 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
                     <span className="flex items-baseline justify-between" style={{ gap: '4px' }}>
                       <span className="truncate" style={{ fontSize: '9px', lineHeight: 1.2, color: T.textDim }}>{first(c)}</span>
                       {points[c.playerId] != null && (
-                        <span className="font-black shrink-0" style={{ fontSize: '10px', lineHeight: 1, padding: '3px 6px', borderRadius: '999px', color: '#141210', background: POINTS_CREAM }}>{points[c.playerId]}</span>
+                        <span className="font-black shrink-0" style={{ fontSize: '10px', lineHeight: 1, padding: '3px 6px', borderRadius: '999px', ...pillStyle(points[c.playerId]) }}>{points[c.playerId]}</span>
                       )}
                     </span>
-                    <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, fontFamily: 'var(--font-heading)', color: isOut ? '#8C8C8C' : lit ? T.accent : T.text }}>
+                    <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, fontFamily: 'var(--font-heading)', color: isOut ? '#8C8C8C' : lit ? bright : T.text }}>
                       {last(c)}
                     </span>
                     <span className="flex items-center justify-between" style={{ gap: '4px', marginTop: '2px' }}>
