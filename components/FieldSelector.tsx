@@ -14,7 +14,7 @@ export type FieldSelectorCard = { id: string; playerId: string; name: string; po
 type SlotState = { slot: string; card_id: string; batting_order: number | null }
 
 // Positions as a percentage of the field box (180 x 205 drawing) — placed by Nate, Dec 2026
-const FIELD_SLOTS: { slot: string; x: number; y: number }[] = [
+export const FIELD_SLOTS: { slot: string; x: number; y: number }[] = [
   { slot: 'CF', x: 49, y: 20 },
   { slot: 'LF', x: 21, y: 31 },
   { slot: 'RF', x: 77, y: 31 },

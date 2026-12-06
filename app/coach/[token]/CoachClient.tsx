@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 import { snapName, cleanTypedName } from '@/lib/nameMatch'
+import CoachField from '@/components/CoachField'
 
 export type Entry = {
   key: string
@@ -114,6 +115,7 @@ function DayLineup(props: DayProps) {
   const [showOther, setShowOther] = useState(false)
   const [confirmedSig, setConfirmedSig] = useState<string | null>(null)
   const [typed, setTyped] = useState('')
+  const [view, setView] = useState<'list' | 'field'>('list')
 
   useEffect(() => {
     setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function')
@@ -251,6 +253,47 @@ function DayLineup(props: DayProps) {
     setSquad([{ key: 'n:' + name.toLowerCase(), player_id: null, name, shown: false, pos: '', number: null }, ...squad])
     setTyped('')
     setMsg({ ok: true, text: `${name} added to your squad list. Add or swap them in from there.` })
+  }
+  /* Field tab helpers. The Field tab is another way to name the same team:
+     it changes the batters, relief pitchers and DRs through these, so what is
+     sent to GF is exactly what the List tab would send. */
+  function setPositions(changes: Record<string, string>) {
+    setBatters(batters.map(b => (changes[b.key] ? { ...b, pos: changes[b.key] } : b)))
+    setMsg(null)
+  }
+  function addBatterAs(key: string, pos: string) {
+    const from = relievers.find(r => r.key === key) ?? runners.find(r => r.key === key) ?? squad.find(q => q.key === key)
+    if (!from) return
+    if (batters.length >= 10) { setMsg({ ok: false, text: 'The batting order is full. Put them on a filled spot to swap someone out.' }); return }
+    setBatters([...batters, { ...from, pos }])
+    setRelievers(relievers.filter(r => r.key !== key))
+    setRunners(runners.filter(r => r.key !== key))
+    setSquad(squad.filter(q => q.key !== key))
+    setMsg(null)
+  }
+  function removeBatter(i: number) {
+    const old = batters[i]
+    if (!old) return
+    if (batters.length <= 9) { setMsg({ ok: false, text: 'Name at least nine batters. Put someone else on that spot instead.' }); return }
+    setBatters(batters.filter((_, k) => k !== i))
+    setSquad([...squad, { ...old, pos: '' }])
+    setMsg(null)
+  }
+  function putInExtra(kind: 'r' | 'd', i: number | null, key: string) {
+    const from = squad.find(q => q.key === key)
+    if (!from) { setMsg({ ok: false, text: 'Pick someone from the squad who is not already in your team.' }); return }
+    if (kind === 'r') {
+      const old = i === null ? undefined : relievers[i]
+      if (!old) { addReliever(from); setMsg(null); return }
+      setRelievers(relievers.map((r, k) => (k === i ? { ...from, pos: 'P2' } : r)))
+      setSquad([...squad.filter(q => q.key !== key), { ...old, pos: '' }])
+    } else {
+      const old = i === null ? undefined : runners[i]
+      if (!old) { addRunner(from); return }
+      setRunners(runners.map((r, k) => (k === i ? { ...from, pos: 'DR' } : r)))
+      setSquad([...squad.filter(q => q.key !== key), { ...old, pos: '' }])
+    }
+    setMsg(null)
   }
   function reset() {
     setBatters(props.batters)
@@ -463,6 +506,39 @@ function DayLineup(props: DayProps) {
           {editable && <button type="button" onClick={reset} style={btn}>Start again</button>}
         </div>
 
+        <div className="flex justify-center" style={{ padding: '4px 18px 10px' }}>
+          <div className="inline-flex rounded-full overflow-hidden" style={{ border: `1px solid ${BLUE}66` }}>
+            {(['list', 'field'] as const).map(v => (
+              <button key={v} type="button" onClick={() => { setView(v); setSwap(null) }}
+                className="text-xs font-black uppercase tracking-widest"
+                style={{ padding: '10px 28px', minHeight: '40px', border: 'none', color: view === v ? '#FFFFFF' : `${INK}99`, background: view === v ? BLUE : 'transparent' }}>
+                {v === 'list' ? 'List' : 'Field'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {view === 'field' && (
+          <CoachField
+            batters={batters}
+            relievers={relievers}
+            runners={runners}
+            squad={mainSquad}
+            editable={editable}
+            isOut={isOut}
+            onSwapOrder={(i, j) => { if (batters[j]) putInBatSlot(i, batters[j].key) }}
+            onReplaceBatter={putInBatSlot}
+            onSetPositions={setPositions}
+            onAddBatter={addBatterAs}
+            onRemoveBatter={removeBatter}
+            onPutExtra={putInExtra}
+            onRemoveReliever={removeReliever}
+            onRemoveRunner={removeRunner}
+            onNote={text => setMsg({ ok: false, text })}
+          />
+        )}
+
+        {view === 'list' && (<>
         {swap && (
           <div style={{ padding: '10px 18px', background: `${BLUE}0F` }}>
             <p className="text-xs text-[#0B1A45]/85">Pick who goes in {swapLabel} from the squad list below.</p>
@@ -624,6 +700,8 @@ function DayLineup(props: DayProps) {
             {showOther && otherSquad.map(squadRow)}
           </section>
         )}
+
+        </>)}
 
         <p className="text-[10px] text-[#0B1A45]/35 text-center" style={{ padding: '18px 18px 0' }}>
           This page shows your club only. Teams on Grassroots Fantasy are projected and not confirmed.
