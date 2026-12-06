@@ -13,17 +13,17 @@ import { splitName } from '@/lib/names'
 export type FieldSelectorCard = { id: string; playerId: string; name: string; positions: string[] }
 type SlotState = { slot: string; card_id: string; batting_order: number | null }
 
-// Positions as a percentage of the field box (260 x 440 drawing)
+// Positions as a percentage of the field box (180 x 205 drawing) — placed by Nate, Dec 2026
 const FIELD_SLOTS: { slot: string; x: number; y: number }[] = [
-  { slot: 'CF', x: 50, y: 14 },
-  { slot: 'LF', x: 19.5, y: 27 },
-  { slot: 'RF', x: 80.5, y: 27 },
-  { slot: 'SS', x: 32.5, y: 45.5 },
-  { slot: 'B2', x: 67.5, y: 45.5 },
-  { slot: 'B3', x: 17.5, y: 64 },
-  { slot: 'B1', x: 82.5, y: 64 },
-  { slot: 'P', x: 50, y: 66 },
-  { slot: 'C', x: 50, y: 90.5 },
+  { slot: 'CF', x: 48, y: 19 },
+  { slot: 'LF', x: 19, y: 28 },
+  { slot: 'RF', x: 79, y: 28 },
+  { slot: 'SS', x: 20, y: 45 },
+  { slot: 'B2', x: 79, y: 45 },
+  { slot: 'B3', x: 20, y: 65 },
+  { slot: 'B1', x: 79, y: 66 },
+  { slot: 'P', x: 50, y: 55 },
+  { slot: 'C', x: 49, y: 86 },
 ]
 const SPECIAL_SLOTS = ['DP', 'PB', 'DR']
 const BENCH_SLOTS = ['BENCH1', 'BENCH2', 'BENCH3', 'BENCH4']
@@ -169,10 +169,10 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
           ...(pos
             ? { position: 'absolute' as const, left: `${pos.x}%`, top: `${pos.y}%`, transform: 'translate(-50%, -50%)', width: '29%' }
             : { position: 'relative' as const, width: '100%' }),
-          height: '42px',
+          height: pos ? '34px' : '42px',
           minWidth: 0,
           padding: '0 3px',
-          gap: '3px',
+          gap: pos ? '2px' : '3px',
           borderRadius: '9px',
           background: lit ? `${T.accent}30` : c ? '#141210E6' : '#14121099',
           border: lit ? `2px solid ${T.accent}` : c ? `1px solid ${T.accent}55` : '1.5px dashed #F5F1E860',
@@ -234,23 +234,23 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
 
         {/* Left two-thirds — the field, then the dugout */}
         <div style={{ minWidth: 0 }}>
-          <div style={{ position: 'relative', width: '100%', aspectRatio: '260 / 440' }}>
-            <svg viewBox="0 0 260 440" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
-              {/* Fence and outfield */}
-              <path d="M130 428 L10 262 L10 132 Q10 18 130 18 Q250 18 250 132 L250 262 Z"
+          <div style={{ position: 'relative', width: '100%', aspectRatio: '180 / 205' }}>
+            <svg viewBox="0 0 180 205" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
+              {/* Fence, outfield, foul territory and backstop */}
+              <path d="M90 200 L8 118 L8 90 C8 44 44 12 90 12 C136 12 172 44 172 90 L172 118 Z"
                 fill={grass} stroke={T.accent} strokeWidth="2.5" strokeLinejoin="round" />
-              {/* Foul lines */}
-              <path d="M130 428 L10 262 M130 428 L250 262" stroke={line} strokeWidth="1.5" fill="none" />
               {/* Skinned infield */}
-              <path d="M130 376 L226 280 L130 184 L34 280 Z" fill={dirt} stroke={dirt} strokeWidth="22" strokeLinejoin="round" opacity={0.55} />
+              <path d="M90 190 L150 128 A64 64 0 0 0 30 128 Z" fill={dirt} opacity={0.6} />
+              {/* Foul lines from home to the fence corners */}
+              <path d="M90 172 L8 90 M90 172 L172 90" stroke={line} strokeWidth="1.2" fill="none" />
               {/* Base paths and pitcher's circle */}
-              <path d="M130 350 L200 280 L130 210 L60 280 Z" fill="none" stroke={line} strokeWidth="1.5" />
-              <circle cx="130" cy="288" r="20" fill="none" stroke={line} strokeWidth="1.5" />
+              <path d="M128 134 L90 96 L52 134" stroke={line} strokeWidth="1" fill="none" />
+              <circle cx="90" cy="138" r="9" fill="none" stroke={line} strokeWidth="1" />
               {/* Bases and home plate */}
-              <rect x="124" y="204" width="12" height="12" fill="#F5F1E8" transform="rotate(45 130 210)" />
-              <rect x="54" y="274" width="12" height="12" fill="#F5F1E8" transform="rotate(45 60 280)" />
-              <rect x="194" y="274" width="12" height="12" fill="#F5F1E8" transform="rotate(45 200 280)" />
-              <path d="M123 344 L137 344 L137 351 L130 358 L123 351 Z" fill="#F5F1E8" />
+              <rect x="86" y="92" width="8" height="8" fill="#F5F1E8" transform="rotate(45 90 96)" />
+              <rect x="48" y="130" width="8" height="8" fill="#F5F1E8" transform="rotate(45 52 134)" />
+              <rect x="124" y="130" width="8" height="8" fill="#F5F1E8" transform="rotate(45 128 134)" />
+              <path d="M85 168 L95 168 L95 173 L90 178 L85 173 Z" fill="#F5F1E8" />
             </svg>
             {FIELD_SLOTS.map(f => chip(f.slot, { x: f.x, y: f.y }))}
           </div>
