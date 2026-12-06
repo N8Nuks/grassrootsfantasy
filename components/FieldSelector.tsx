@@ -67,7 +67,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
   pointsLabel: string | null                            // e.g. "Rd 9"; null before any round is scored
 }) {
   const T = theme(grade, siteTheme)
-  const dirt = grade === 'mens' ? '#8A6A3B' : '#33507F'
+  const dirt = '#8A6A3B'
   const grass = '#1F5132'
   const line = '#F5F1E850'
 
