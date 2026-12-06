@@ -398,10 +398,12 @@ export default async function Fixtures({ searchParams }: { searchParams: Promise
   const firstDayOf = (n: number) => (byRound.get(n) ?? [])
     .filter(g => g.team_a !== 'BYE' && g.team_b !== 'BYE')
     .reduce((d, g) => (d === '' || g.played_on < d ? g.played_on : d), '')
-  // A round stays the current round until its games are scored (provisional or
-  // confirmed), even after its last game day has passed.
-  const isScored = (n: number) => ['provisional', 'confirmed'].includes(lockOf.get(n)?.status ?? '')
-  const currentRound = roundNumbers.find(n => lockOf.get(n)?.status !== 'catchup' && (lastDayOf(n) >= todayNZ || (!!lockOf.get(n) && !isScored(n)))) ?? null
+  // A round stays the current round until every game in it has a score in,
+  // even after its last game day has passed.
+  const allScored = (n: number) => (byRound.get(n) ?? [])
+    .filter(g => g.team_a !== 'BYE' && g.team_b !== 'BYE')
+    .every(g => g.score_a != null && g.score_b != null)
+  const currentRound = roundNumbers.find(n => lockOf.get(n)?.status !== 'catchup' && (lastDayOf(n) >= todayNZ || !allScored(n))) ?? null
   const upcomingRounds = currentRound == null ? [] : roundNumbers.filter(n => n > currentRound)
   const pastRounds = currentRound == null ? roundNumbers : roundNumbers.filter(n => n < currentRound)
   // "This week" runs to the coming Sunday; a round further out is "Next up"
