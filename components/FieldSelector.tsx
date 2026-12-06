@@ -301,7 +301,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
                       userSelect: 'none',
                       WebkitUserSelect: 'none',
                       background: lit ? `${T.accent}26` : ok ? T.surfaceRaised : 'transparent',
-                      border: lit ? `1.5px solid ${T.accent}` : ok ? '1px solid #ffffff14' : '1px solid #ffffff08',
+                     border: inSlot ? `2.5px solid ${T.accent}` : lit ? `1.5px solid ${T.accent}` : ok ? '1px solid #ffffff14' : '1px solid #ffffff08',
                       opacity: dragging ? 0.4 : ok ? (isOut ? 0.55 : 1) : 0.3,
                       cursor: ok ? 'grab' : 'not-allowed',
                     }}>
