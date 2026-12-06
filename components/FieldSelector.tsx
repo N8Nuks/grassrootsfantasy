@@ -23,7 +23,7 @@ const FIELD_SLOTS: { slot: string; x: number; y: number }[] = [
   { slot: 'B3', x: 20, y: 68 },
   { slot: 'B1', x: 78, y: 67 },
   { slot: 'P', x: 49, y: 57 },
-  { slot: 'C', x: 49, y: 86 },
+  { slot: 'C', x: 50, y: 86 },
 ]
 const SPECIAL_SLOTS = ['DP', 'PB', 'DR']
 const BENCH_SLOTS = ['BENCH1', 'BENCH2', 'BENCH3', 'BENCH4']
