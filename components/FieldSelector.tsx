@@ -302,8 +302,8 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
                       touchAction: 'pan-y',
                       userSelect: 'none',
                       WebkitUserSelect: 'none',
-                      background: lit ? `${T.accent}26` : ok ? T.surfaceRaised : 'transparent',
-                     border: inSlot ? `2.5px solid ${T.accent}` : lit ? `1.5px solid ${T.accent}` : ok ? '1px solid #ffffff14' : '1px solid #ffffff08',
+                      background: isOut ? '#8C8C8C2E' : lit ? `${T.accent}26` : ok ? T.surfaceRaised : 'transparent',
+                     border: isOut ? `${inSlot ? '2.5px' : '1px'} solid #8C8C8C` : inSlot ? `2.5px solid ${T.accent}` : lit ? `1.5px solid ${T.accent}` : ok ? '1px solid #ffffff14' : '1px solid #ffffff08',
                       opacity: dragging ? 0.4 : ok ? (isOut ? 0.55 : 1) : 0.3,
                       cursor: ok ? 'grab' : 'not-allowed',
                     }}>
@@ -313,7 +313,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
                         <span className="font-black shrink-0" style={{ fontSize: '10px', lineHeight: 1, padding: '3px 6px', borderRadius: '999px', color: '#141210', background: POINTS_CREAM }}>{points[c.playerId]}</span>
                       )}
                     </span>
-                    <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, fontFamily: 'var(--font-heading)', color: lit ? T.accent : T.text }}>
+                    <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, fontFamily: 'var(--font-heading)', color: isOut ? '#8C8C8C' : lit ? T.accent : T.text }}>
                       {last(c)}
                     </span>
                     <span className="flex items-center justify-between" style={{ gap: '4px', marginTop: '2px' }}>
@@ -322,7 +322,7 @@ export default function FieldSelector({ grade, siteTheme, cards, slots, unavaila
                         {isOut ? ' · OUT' : ''}
                       </span>
                       {inSlot && (
-                        <span className="font-black shrink-0" style={{ fontSize: '8px', lineHeight: 1, padding: '3px 5px', borderRadius: '999px', color: T.buttonText, background: T.button }}>
+                        <span className="font-black shrink-0" style={{ fontSize: '8px', lineHeight: 1, padding: '3px 5px', borderRadius: '999px', color: isOut ? '#141210' : T.buttonText, background: isOut ? '#8C8C8C' : T.button }}>
                           {LABELS[inSlot] ?? inSlot}
                         </span>
                       )}

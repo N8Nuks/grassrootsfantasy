@@ -379,19 +379,19 @@ export default function CoachField({ batters, relievers, runners, squad, editabl
                     style={{
                       flex: 'none', width: '100%', minWidth: 0, padding: '6px 7px', borderRadius: '8px',
                       touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none',
-                      background: lit ? `${BLUE}14` : teamKeys.has(e.key) ? '#EEF3FF' : '#FFFFFF',
-                      border: teamKeys.has(e.key) ? `2.5px solid ${BLUE}` : lit ? `1.5px solid ${BLUE}` : `1px solid ${LINE}`,
-                      opacity: dragging ? 0.4 : flagged ? 0.45 : 1,
+                      background: flagged ? '#DEDBD3' : lit ? `${BLUE}14` : teamKeys.has(e.key) ? '#EEF3FF' : '#FFFFFF',
+                      border: flagged ? `${teamKeys.has(e.key) ? '2.5px' : '1px'} solid #8C8C8C` : teamKeys.has(e.key) ? `2.5px solid ${BLUE}` : lit ? `1.5px solid ${BLUE}` : `1px solid ${LINE}`,
+                      opacity: dragging ? 0.4 : flagged ? 0.7 : 1,
                       cursor: ok ? 'grab' : 'default',
                     }}>
                     {first(e) && <span className="block truncate" style={{ fontSize: '9px', lineHeight: 1.2, color: `${INK}99` }}>{first(e)}</span>}
-                    <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, color: INK }}>{last(e)}</span>
+                    <span className="block truncate font-black uppercase" style={{ fontSize: '11px', lineHeight: 1.25, color: flagged ? '#6B6B6B' : INK }}>{last(e)}</span>
                     <span className="flex items-center justify-between" style={{ gap: '4px', marginTop: '2px', minHeight: '14px' }}>
                       <span className="truncate" style={{ fontSize: '9px', lineHeight: 1.2, color: flagged ? RED : `${INK}80` }}>
                         {flagged ? 'Unavailable' : !e.shown ? (e.player_id ? '* Not shown in GF' : '* Not in GF yet') : ''}
                       </span>
                       {tagText && (
-                        <span className="font-black shrink-0" style={{ fontSize: '8px', lineHeight: 1, padding: '3px 5px', borderRadius: '999px', color: '#FFFFFF', background: BLUE }}>
+                        <span className="font-black shrink-0" style={{ fontSize: '8px', lineHeight: 1, padding: '3px 5px', borderRadius: '999px', color: '#FFFFFF', background: flagged ? '#8C8C8C' : BLUE }}>
                           {tagText}
                         </span>
                       )}
