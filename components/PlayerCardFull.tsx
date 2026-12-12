@@ -215,9 +215,17 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
     : []
   const clubTotals = new Map<string, number>()
   for (const j of journey) for (const c of j.clubs) clubTotals.set(c.code, (clubTotals.get(c.code) ?? 0) + c.games)
+  const placedGames = [...clubTotals.values()].reduce((sum, g) => sum + g, 0)
+  let noRecord = Math.max(Number(st.career_games ?? 0) - placedGames, 0)
+  /* 2013/14 has no stats file. When that season has been filled in from the
+     clubs either side (it carries 0 games), the unplaced career games are
+     that season's, so they go to that club. */
+  const filled14 = journeyBy.get(14)?.clubs.find(c => c.games === 0)
+  if (filled14 && noRecord > 0) {
+    clubTotals.set(filled14.code, (clubTotals.get(filled14.code) ?? 0) + noRecord)
+    noRecord = 0
+  }
   const clubRows = [...clubTotals.entries()].sort((a, b) => b[1] - a[1])
-  const placedGames = clubRows.reduce((sum, r) => sum + r[1], 0)
-  const noRecord = Math.max(Number(st.career_games ?? 0) - placedGames, 0)
 
   const careerPitch: [string, string][] = isPitcher ? [
     ['Innings', num(st.career_ip)],
