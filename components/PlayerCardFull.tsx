@@ -4,6 +4,7 @@ import { theme, type Grade } from '@/lib/clubhouse'
 import { splitName } from '@/lib/names'
 import { silhouetteFor, MILESTONE_ACCENT, type CardMilestone } from '@/components/PlayerCard'
 import { aklNfcLive, inAklNfcTeam } from '@/lib/aucklandNfc'
+import { clubJourney, clubMeta, CURRENT_SEASON_END } from '@/lib/clubJourney'
 
 const TIER_META: Record<string, { label: string; accent: string; ink: string; ghost: string }> = {
   rare_2wp_a: { label: '2WP A', accent: '#FFD700', ink: '#FFD700', ghost: 'grayscale(1) sepia(1) saturate(4) brightness(1.15)' },
@@ -205,6 +206,19 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
     ['RBI', num(st.career_rbi)],
     ['Stolen Bases', num(st.career_sb)],
   ]
+  /* Club journey: one square per season from the player's first on record to
+     this one, coloured by the club they played most for that season. */
+  const journey = clubJourney(player.name, grade, player.club, Number(st.season_games ?? 0))
+  const journeyBy = new Map(journey.map(j => [j.end, j]))
+  const journeyYears = journey.length
+    ? Array.from({ length: CURRENT_SEASON_END - journey[0].end + 1 }, (_, i) => journey[0].end + i)
+    : []
+  const clubTotals = new Map<string, number>()
+  for (const j of journey) for (const c of j.clubs) clubTotals.set(c.code, (clubTotals.get(c.code) ?? 0) + c.games)
+  const clubRows = [...clubTotals.entries()].sort((a, b) => b[1] - a[1])
+  const placedGames = clubRows.reduce((sum, r) => sum + r[1], 0)
+  const noRecord = Math.max(Number(st.career_games ?? 0) - placedGames, 0)
+
   const careerPitch: [string, string][] = isPitcher ? [
     ['Innings', num(st.career_ip)],
     ['Wins', num(st.career_w ?? st.career_wins)],
@@ -535,7 +549,7 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
 
           {/* Career batting */}
           <p className="text-[8px] font-black uppercase tracking-[0.3em]" style={{ color: T.textDim, marginBottom: '6px' }}>Career</p>
-          <div style={{ marginBottom: careerPitch.length ? '16px' : '0' }}>
+          <div style={{ marginBottom: !journey.length && careerPitch.length ? '16px' : '0' }}>
             {careerBat.map(([label, value]) => (
               <div key={label} className="flex items-baseline justify-between"
                 style={{ borderBottom: '1px solid #ffffff0a', padding: '7px 2px' }}>
@@ -544,6 +558,51 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
               </div>
             ))}
           </div>
+
+          {/* Club journey */}
+          {journey.length > 0 && (
+            <div style={{ marginTop: '16px', marginBottom: careerPitch.length ? '16px' : '0' }}>
+              <p className="text-[8px] font-black uppercase tracking-[0.3em]" style={{ color: T.textDim, marginBottom: '8px' }}>
+                Club journey · {journey.length} {journey.length === 1 ? 'season' : 'seasons'}
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(11, 1fr)', gap: '3px' }}>
+                {journeyYears.map(y => {
+                  const j = journeyBy.get(y)
+                  const cm = j ? clubMeta(j.clubs[0].code) : null
+                  return (
+                    <div key={y}
+                      title={j ? j.clubs.map(c => `${clubMeta(c.code).name} ${c.games}`).join(', ') : 'No record'}
+                      style={{
+                        height: '26px', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontFamily: 'var(--font-heading)', fontSize: '9px', fontWeight: 800,
+                        background: cm ? cm.bg : '#3A3F4A', color: cm ? cm.fg : '#777777',
+                      }}>
+                      {String(y).padStart(2, '0')}
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="flex flex-wrap" style={{ marginTop: '10px', columnGap: '12px', rowGap: '4px' }}>
+                {clubRows.map(([code, games]) => {
+                  const cm = clubMeta(code)
+                  return (
+                    <span key={code} className="flex items-center text-[10px] font-bold" style={{ color: T.textDim, gap: '6px' }}>
+                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: cm.bg, flexShrink: 0 }} />
+                      {cm.name}
+                      <b style={{ fontFamily: 'var(--font-heading)', fontSize: '12px', color: T.text }}>{games}</b>
+                    </span>
+                  )
+                })}
+                {noRecord > 0 && (
+                  <span className="flex items-center text-[10px] font-bold" style={{ color: T.textDim, gap: '6px' }}>
+                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#3A3F4A', flexShrink: 0 }} />
+                    No record
+                    <b style={{ fontFamily: 'var(--font-heading)', fontSize: '12px', color: T.text }}>{noRecord}</b>
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Career pitching */}
           {careerPitch.length > 0 && (
