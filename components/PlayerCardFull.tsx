@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { theme, type Grade } from '@/lib/clubhouse'
 import { splitName } from '@/lib/names'
 import { silhouetteFor, MILESTONE_ACCENT, type CardMilestone } from '@/components/PlayerCard'
+import { aklNfcLive, inAklNfcTeam } from '@/lib/aucklandNfc'
 
 const TIER_META: Record<string, { label: string; accent: string; ink: string; ghost: string }> = {
   rare_2wp_a: { label: '2WP A', accent: '#FFD700', ink: '#FFD700', ghost: 'grayscale(1) sepia(1) saturate(4) brightness(1.15)' },
@@ -132,6 +133,8 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
   // An achievement is celebrated on every card, owned or not
   const ms = milestones ?? []
   const hasMs = ms.length > 0
+  // Auckland NFC 2027 selection — on the front for three weeks only
+  const aklNfc = aklNfcLive() && inAklNfcTeam(player.name, grade)
 
   /* Three faces on two physical sides. Rotation only ever increases, so the
      side turning away is edge-on (invisible) at the halfway point — that's when
@@ -362,6 +365,42 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
                 }} />
             )
           })()}
+          {/* Auckland NFC 2027 — badge top-right (below the Double Points /
+              Unowned label when one shows), plus a ribbon where the milestone
+              ribbon sits. A milestone takes the ribbon spot when it lands. */}
+          {aklNfc && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/badges/10-auckland-senior.png" alt="Auckland — NFC 2027" title="Auckland — NFC 2027"
+              className="absolute right-3 pointer-events-none"
+              style={{
+                top: doubled || !owned ? '32px' : '10px',
+                height: '76px', width: 'auto',
+                filter: owned ? 'drop-shadow(0 2px 8px #000000A0)' : 'grayscale(1) brightness(0.55)',
+              }} />
+          )}
+          {aklNfc && !hasMs && (
+            <span className="absolute pointer-events-none"
+              aria-label="Selected for Auckland, NFC 2027"
+              style={{
+                right: 0,
+                bottom: '34px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '5px 12px 5px 18px',
+                background: 'linear-gradient(100deg, #1A3FB8 0%, #2456E6 35%, #7FA2FF 50%, #2456E6 65%, #1A3FB8 100%)',
+                clipPath: 'polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%)',
+                color: '#FFFFFF',
+                fontFamily: 'var(--font-heading)',
+                fontSize: '12px',
+                fontWeight: 900,
+                letterSpacing: '0.1em',
+                whiteSpace: 'nowrap',
+              }}>
+              <span aria-hidden>★</span>
+              AUCKLAND · NFC 2027
+            </span>
+          )}
           {/* Milestone ribbon — bottom-right, opposite the longevity badge and
               clear of the "tap for career" line beneath it */}
           {hasMs && (

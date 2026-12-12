@@ -3,6 +3,7 @@ import { Oxanium, Rajdhani, Archivo, Nunito, Graduate } from 'next/font/google'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import InstallPrompt from '@/components/InstallPrompt'
+import AnnouncementBanner from '@/components/AnnouncementBanner'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 
 /* 900 is requested throughout the site; without it loaded the browser fakes the
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body style={{ fontFamily: 'var(--font-body)' }}>
         {children}
+        <AnnouncementBanner />
         <InstallPrompt />
         <ServiceWorkerRegister />
         <Analytics />
