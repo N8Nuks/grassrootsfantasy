@@ -228,6 +228,13 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
     clubTotals.set(code, (clubTotals.get(code) ?? 0) + noRecord)
     noRecord = 0
   }
+  /* The strip must add up to the player's career games, so anything still
+     unplaced goes to the club they played most for. No "No record" line. */
+  if (noRecord > 0 && clubTotals.size > 0) {
+    const [most] = [...clubTotals.entries()].sort((a, b) => b[1] - a[1])[0]
+    clubTotals.set(most, (clubTotals.get(most) ?? 0) + noRecord)
+    noRecord = 0
+  }
   const clubRows = [...clubTotals.entries()].sort((a, b) => b[1] - a[1])
 
   const careerPitch: [string, string][] = isPitcher ? [
@@ -604,13 +611,6 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
                     </span>
                   )
                 })}
-                {noRecord > 0 && (
-                  <span className="flex items-center text-[10px] font-bold" style={{ color: T.textDim, gap: '6px' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#3A3F4A', flexShrink: 0 }} />
-                    No record
-                    <b style={{ fontFamily: 'var(--font-heading)', fontSize: '12px', color: T.text }}>{noRecord}</b>
-                  </span>
-                )}
               </div>
             </div>
           )}
