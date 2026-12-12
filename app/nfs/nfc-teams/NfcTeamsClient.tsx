@@ -11,15 +11,13 @@ const SILVER = '#4DA6FF'
 const clubSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
 const pickLine = (n: number) => (n <= 1 ? 'Auckland debut' : `${ordinal(n)} Auckland selection`)
 
-export default function NfcTeamsClient({ team, cards, grade, ownedPlayerIds, siteTheme, cardStyle }: {
+export default function NfcTeamsClient({ team, cards, grade, siteTheme, cardStyle }: {
   team: NfcPick[]
   cards: Record<string, FullCardPlayer>   // keyed by lower-case full name
   grade: 'mens' | 'womens'
-  ownedPlayerIds: string[]
   siteTheme?: string
   cardStyle: 'standard' | 'premium'
 }) {
-  const owned = new Set(ownedPlayerIds)
   const [open, setOpen] = useState<NfcPick | null>(null)
   const card = open ? cards[open.name.toLowerCase()] : null
 
@@ -68,7 +66,7 @@ export default function NfcTeamsClient({ team, cards, grade, ownedPlayerIds, sit
             <PlayerCardFull
               player={card}
               grade={grade}
-              owned={owned.has(card.id)}
+              owned={true}   // the Auckland team always shows in full colour
               siteTheme={siteTheme}
               cardStyle={cardStyle}
               flippable={true}

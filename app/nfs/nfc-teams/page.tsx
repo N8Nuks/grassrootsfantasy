@@ -27,14 +27,9 @@ export default async function NfcTeams({ searchParams }: { searchParams: Promise
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   let siteTheme: string | undefined
-  let ownedPlayerIds: string[] = []
   if (user) {
-    const [{ data: prof }, { data: myCards }] = await Promise.all([
-      supabase.from('profiles').select('site_theme').eq('id', user.id).single(),
-      supabase.from('cards').select('player_id').eq('owner_id', user.id),
-    ])
+    const { data: prof } = await supabase.from('profiles').select('site_theme').eq('id', user.id).single()
     siteTheme = (prof as unknown as { site_theme?: string })?.site_theme ?? undefined
-    ownedPlayerIds = (myCards ?? []).map(c => c.player_id)
   }
   const cards: Record<string, FullCardPlayer> = {}
   let cardStyle: 'standard' | 'premium' = 'premium'
@@ -95,7 +90,7 @@ export default async function NfcTeams({ searchParams }: { searchParams: Promise
         {team.length === 0 && (
           <p className="text-center text-sm text-white/60">The Auckland Women&apos;s team hasn&apos;t been named yet.</p>
         )}
-        <NfcTeamsClient team={team} cards={cards} grade={grade} ownedPlayerIds={ownedPlayerIds}
+        <NfcTeamsClient team={team} cards={cards} grade={grade}
           siteTheme={siteTheme} cardStyle={cardStyle} />
       </section>
 
