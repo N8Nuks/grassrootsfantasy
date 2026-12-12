@@ -56,7 +56,7 @@ export default function MatchupPreview({ data, gradeLabel, roundNumber, myName, 
   const name = { fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '17px', letterSpacing: '0.05em', textTransform: 'uppercase' } as const
 
   return (
-    <div className="mb-8" style={{ maxWidth: '520px', marginLeft: 'auto', marginRight: 'auto', background: '#0D1220', border: '1px solid #232B3D', borderRadius: '26px', padding: '22px', color: '#E8ECF4' }}>
+    <div style={{ maxWidth: '520px', marginLeft: 'auto', marginRight: 'auto', marginBottom: '32px', background: '#0D1220', border: '1px solid #232B3D', borderRadius: '26px', padding: '22px', color: '#E8ECF4' }}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <p style={head}>{gradeLabel} · Round {roundNumber} insights</p>

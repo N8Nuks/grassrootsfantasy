@@ -343,10 +343,10 @@ export default async function Matchups({ searchParams }: { searchParams: Promise
                 </div>
               </div>
               {user && themId && (
-                <div className="flex justify-center" style={{ marginTop: '-12px', marginBottom: '24px' }}>
+                <div className="flex justify-center" style={{ marginTop: '20px', marginBottom: '28px' }}>
                   <a href={`/matchups?grade=${grade}&insights=${insightsOpen ? '0' : '1'}`}
                     className="text-xs font-black uppercase tracking-widest rounded-full transition-all hover:scale-[1.03]"
-                    style={{ color: '#35DDFB', border: '1.5px solid #1E8FA6', background: '#0D1220', padding: '10px 20px' }}>
+                    style={{ display: 'inline-block', color: T.accent, border: `1.5px solid ${T.accent}90`, background: T.surface, padding: '12px 24px', lineHeight: 1 }}>
                     {insightsOpen ? 'Hide Matchup Insights' : 'Matchup Insights'}
                   </a>
                 </div>
