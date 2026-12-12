@@ -594,6 +594,7 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
                         height: '26px', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontFamily: 'var(--font-heading)', fontSize: '9px', fontWeight: 800,
                         background: cm ? cm.bg : '#3A3F4A', color: cm ? cm.fg : '#777777',
+                        boxShadow: cm?.ring ? `inset 0 0 0 1.5px ${cm.ring}` : undefined,
                       }}>
                       {String(y).padStart(2, '0')}
                     </div>
@@ -605,7 +606,7 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
                   const cm = clubMeta(code)
                   return (
                     <span key={code} className="flex items-center text-[10px] font-bold" style={{ color: T.textDim, gap: '6px' }}>
-                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: cm.bg, flexShrink: 0 }} />
+                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: cm.bg, flexShrink: 0, boxShadow: cm.ring ? `inset 0 0 0 1.5px ${cm.ring}` : undefined }} />
                       {cm.name}
                       <b style={{ fontFamily: 'var(--font-heading)', fontSize: '12px', color: T.text }}>{games}</b>
                     </span>

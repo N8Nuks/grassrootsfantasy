@@ -9,9 +9,9 @@
 export const CURRENT_SEASON_END = 27   // 2026/27
 const MAX_FILL = 3                      // longest gap filled from the clubs either side
 
-export type ClubMeta = { name: string; bg: string; fg: string }
+export type ClubMeta = { name: string; bg: string; fg: string; ring?: string }   // ring: a thin edge in the club's second colour
 
-/* Codes with no entry here show as the code itself in a neutral grey-blue. */
+/* Codes with no entry here show as the code itself, in a muted colour of their own. */
 export const CLUB_META: Record<string, ClubMeta> = {
   HWK: { name: 'Howick', bg: '#8E2A8C', fg: '#FFE45C' },
   RAM: { name: 'Ramblers', bg: '#7A1128', fg: '#E8C15A' },
@@ -24,9 +24,30 @@ export const CLUB_META: Record<string, ClubMeta> = {
   RST: { name: 'Roosters', bg: '#F26B1D', fg: '#111111' },
   BND: { name: 'Bandits', bg: '#5B2D8E', fg: '#FFFFFF' },
   AUM: { name: 'AU Marist', bg: 'linear-gradient(135deg, #2456E6 50%, #E11D2E 50%)', fg: '#FFFFFF' },
+  // Past clubs
+  MET: { name: 'Metro', bg: 'linear-gradient(135deg, #000000 50%, #D11A2A 50%)', fg: '#FFFFFF' },
+  PAP: { name: 'Papatoe', bg: '#14296B', fg: '#FFD400' },
+  GLA: { name: 'Glenora', bg: '#FFFFFF', fg: '#14296B', ring: '#14296B' },
+  EDR: { name: 'EDR', bg: '#1F8A3B', fg: '#FFFFFF' },
+  NTC: { name: 'NTC', bg: '#9B2242', fg: '#FFFFFF' },
+  MGP: { name: 'MGP', bg: '#0A0A0A', fg: '#FFFFFF', ring: '#FFFFFF' },
+  GFD: { name: 'GFD', bg: '#F28C28', fg: '#111111', ring: '#C9CDD4' },
+  HBC: { name: 'HBC', bg: '#7CC4F2', fg: '#111111' },
+  SPN: { name: 'SPN', bg: '#9A9EA6', fg: '#111111' },
+  ADM: { name: 'ADM', bg: '#1E4FD8', fg: '#FFFFFF', ring: '#E11D2E' },
+  DRY: { name: 'DRY', bg: '#0F5C2E', fg: '#FFE45C' },
+  TWK: { name: 'TWK', bg: '#0A0A0A', fg: '#FFD400', ring: '#D11A2A' },
 }
-const OTHER: Omit<ClubMeta, 'name'> = { bg: '#8B95A5', fg: '#111111' }
-export const clubMeta = (code: string): ClubMeta => CLUB_META[code] ?? { name: code, ...OTHER }
+/* A club with no entry above gets its own muted colour, worked out from its
+   code, so two unnamed clubs never look the same on a strip. */
+const FALLBACK_HUES: Record<string, number> = {
+  EDR: 190, NTC: 285, MGP: 25, GFD: 150, GLA: 330, GLR: 55, HBC: 215, SPN: 0, ADM: 100, DRY: 250, TWK: 170, PRM: 310, UTD: 40, MEL: 130, ALP: 270,
+}
+export const clubMeta = (code: string): ClubMeta => {
+  if (CLUB_META[code]) return CLUB_META[code]
+  const hue = FALLBACK_HUES[code] ?? [...code].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7)
+  return { name: code, bg: `hsl(${hue} 32% 58%)`, fg: '#111111' }
+}
 
 /* GF club name (as on the card) to its code, for the live current season. */
 export const CODE_OF_CLUB: Record<string, string> = {
@@ -142,7 +163,7 @@ const CLUB_JOURNEY: Record<string, string> = {
   'mens|lyriccullenmakiha': '26HWK9',
   'mens|maddixrice': '13RAM3,15RAM19,16RAM13,17RAM15,18RAM17,19RAM8,20RAM10,21RAM11,22RAM4,23RAM9,24RAM9,25RAM13,26RAM14',
   'mens|markfletcher': '26UND1',
-  'mens|markolezaic': '05GLR15,06GLA16,07GLA6,08GLA15,21WTB9',
+  'mens|markolezaic': '05GLA15,06GLA16,07GLA6,08GLA15,21WTB9',
   'mens|masonbray': '25HWK7,26HWK11',
   'mens|matthewhicks': '07OTH1,08OTH15,09RAM18,10RAM19,11RAM20,12RAM24,13RAM14',
   'mens|maxearley': '17RAM1,19RAM12,20RAM11,21RAM11,22RAM2,23RAM9,24RAM9,25RAM17,26RAM15',
