@@ -117,7 +117,7 @@ function TeamCard({ title, slots, T, winner, pointsByPlayer, earnedByPlayer, poi
   )
 }
 
-export default async function Matchups({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
+export default async function Matchups({ searchParams }: { searchParams: Promise<{ grade?: string; insights?: string }> }) {
   const params = await searchParams
   const grade: Grade = params.grade === 'womens' ? 'womens' : 'mens'
   const isW = grade === 'womens'
@@ -248,10 +248,21 @@ export default async function Matchups({ searchParams }: { searchParams: Promise
   const doubledMap = await doubledInRound(supabase, grade, round?.round_number ?? null)
   const doubled = new Set(doubledMap.keys())
 
-  // Pre-game preview: from lock until the round is scored, for the manager's own matchup
+  /* Matchup Insights: open by default from lock until the round is scored,
+     then kept behind the button so the projection can be checked against the
+     real result. ?insights=1 opens it, ?insights=0 closes it. */
   const themId = user && myMatchup ? (myMatchup.user_a === user.id ? myMatchup.user_b : myMatchup.user_a) : null
-  const preview = round && user && myMatchup && themId && !scored
+  const insightsOpen = params.insights === '1' || (params.insights !== '0' && !scored)
+  const preview = round && user && myMatchup && themId && insightsOpen
     ? await buildMatchupPreview(supabase, grade, round, user.id, themId, doubled).catch(() => null)
+    : null
+  const iAmA = !!(user && myMatchup && myMatchup.user_a === user.id)
+  const actual = scored && myMatchup
+    ? {
+        me: Number(iAmA ? myMatchup.score_a : myMatchup.score_b),
+        them: Number(iAmA ? myMatchup.score_b : myMatchup.score_a),
+        provisional: roundProvisional,
+      }
     : null
 
   return (
@@ -331,9 +342,18 @@ export default async function Matchups({ searchParams }: { searchParams: Promise
                   </div>
                 </div>
               </div>
+              {user && themId && (
+                <div className="flex justify-center" style={{ marginTop: '-12px', marginBottom: '24px' }}>
+                  <a href={`/matchups?grade=${grade}&insights=${insightsOpen ? '0' : '1'}`}
+                    className="text-xs font-black uppercase tracking-widest rounded-full transition-all hover:scale-[1.03]"
+                    style={{ color: '#35DDFB', border: '1.5px solid #1E8FA6', background: '#0D1220', padding: '10px 20px' }}>
+                    {insightsOpen ? 'Hide Matchup Insights' : 'Matchup Insights'}
+                  </a>
+                </div>
+              )}
               {preview && user && themId && (
                 <MatchupPreview data={preview} gradeLabel={grade === 'mens' ? "Men's" : "Women's"}
-                  roundNumber={round.round_number} myName={nameOf(user.id)} theirName={nameOf(themId)} />
+                  roundNumber={round.round_number} myName={nameOf(user.id)} theirName={nameOf(themId)} actual={actual} />
               )}
               <div className="flex flex-col sm:flex-row gap-6 mb-4">
                 <TeamCard title={nameOf(myMatchup.user_a)} slots={lineupA?.lineup_slots ?? []} T={T} winner={!!aWins} pointsByPlayer={pointsByPlayer} earnedByPlayer={earnedA} pointsRoundLabel={pointsRoundNumber != null ? `Rd ${pointsRoundNumber}` : null} doubled={doubled} provisional={cardProvisional} />

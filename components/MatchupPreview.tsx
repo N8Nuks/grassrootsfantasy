@@ -42,12 +42,13 @@ function Row({ label, a, b, first = false }: { label: string; a: string; b: stri
 const subline = (s: PreviewSide, lead: string) =>
   [lead, s.rank ? ord(s.rank) : null, s.record].filter(Boolean).join(' · ')
 
-export default function MatchupPreview({ data, gradeLabel, roundNumber, myName, theirName }: {
+export default function MatchupPreview({ data, gradeLabel, roundNumber, myName, theirName, actual }: {
   data: MatchupPreviewData
   gradeLabel: string
   roundNumber: number
   myName: string
   theirName: string
+  actual?: { me: number; them: number; provisional: boolean } | null   // once the round is scored
 }) {
   const { me, them, chance } = data
   const anyForm = me.form.length > 0 || them.form.length > 0
@@ -58,8 +59,10 @@ export default function MatchupPreview({ data, gradeLabel, roundNumber, myName, 
     <div className="mb-8" style={{ maxWidth: '520px', marginLeft: 'auto', marginRight: 'auto', background: '#0D1220', border: '1px solid #232B3D', borderRadius: '26px', padding: '22px', color: '#E8ECF4' }}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p style={head}>{gradeLabel} · Round {roundNumber} preview</p>
-          <p className="text-sm" style={{ color: DIM, marginTop: '4px' }}>Lineups locked</p>
+          <p style={head}>{gradeLabel} · Round {roundNumber} insights</p>
+          <p className="text-sm" style={{ color: DIM, marginTop: '4px' }}>
+            {actual ? (actual.provisional ? 'Scored · provisional' : 'Final scores in') : 'Lineups locked'}
+          </p>
         </div>
         <span style={{ ...head, color: CYAN, border: '1.5px solid #1E8FA6', borderRadius: '20px', padding: '7px 14px', letterSpacing: '0.15em', whiteSpace: 'nowrap' }}>
           Your matchup
@@ -84,12 +87,21 @@ export default function MatchupPreview({ data, gradeLabel, roundNumber, myName, 
             <p className="text-sm" style={{ color: DIM }}>{subline(them, '') || ' '}</p>
           </div>
         </div>
+        {actual && (
+          <div className="flex items-center justify-between" style={{ marginTop: '14px', paddingTop: '12px', borderTop: `1px solid ${LINE}` }}>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '26px', color: '#E8ECF4' }}>{actual.me}</span>
+            <span style={{ ...head, fontSize: '10px', textAlign: 'center' }}>
+              {actual.provisional ? 'ACTUAL · PROVISIONAL' : 'ACTUAL SCORE'}
+            </span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '26px', color: '#E8ECF4' }}>{actual.them}</span>
+          </div>
+        )}
         <div className="flex overflow-hidden" style={{ height: '9px', borderRadius: '9px', marginTop: '18px' }}>
           <div style={{ width: `${chance}%`, background: GOLD }} />
           <div style={{ width: `${100 - chance}%`, background: CYAN }} />
         </div>
         <div className="flex justify-between text-sm" style={{ marginTop: '8px', color: DIM }}>
-          <span><b style={{ color: '#E8ECF4' }}>{chance}%</b> chance</span>
+          <span><b style={{ color: '#E8ECF4' }}>{chance}%</b> {actual ? 'pre-game chance' : 'chance'}</span>
           <b style={{ color: '#E8ECF4' }}>{100 - chance}%</b>
         </div>
       </div>

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { slotPoints, applyBench, armbandMultiplier, resolveSubs, type StatLine, type PointValues, type SlotAssignment } from '@/lib/scoring'
 
-/* Matchup preview — shown on /matchups from lock until the round is scored.
+/* Matchup Insights — on /matchups from lock, and kept after scoring so the
+   projection can be checked against the real result.
 
    The projection runs the same engine as the real scoring (slot rules, bench
    multiplier, armbands, the substitution cascade) but feeds it each player's
@@ -120,7 +121,10 @@ export async function buildMatchupPreview(
     if (res === 'W') r.w++; else if (res === 'D') r.d++; else r.l++
     recs.set(id, r)
   }
+  // Only rounds before this one, so the insights read the same after the
+  // round is scored as they did at lock
   for (const m of decided) {
+    if (!((roundNo.get(m.round_id) ?? Infinity) < round.round_number)) continue
     add(m.user_a, Number(m.points_a), m.round_id)
     add(m.user_b, Number(m.points_b), m.round_id)
   }
