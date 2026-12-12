@@ -21,7 +21,7 @@ export const CLUB_META: Record<string, ClubMeta> = {
   PTR: { name: 'Patriots', bg: '#B49759', fg: '#111111' },
   OTH: { name: 'Ōtāhuhu', bg: '#1F3F7A', fg: '#8FD0FF' },
   PUK: { name: 'Pukekohe', bg: '#2D9E4E', fg: '#FFE45C' },
-  RST: { name: 'Roosters', bg: '#F26B1D', fg: '#111111' },
+  RST: { name: 'Roosters', bg: '#C8102E', fg: '#FFFFFF', ring: '#FFFFFF' },   // white edge tells it from Auckland United
   BND: { name: 'Bandits', bg: '#5B2D8E', fg: '#FFFFFF' },
   AUM: { name: 'AU Marist', bg: 'linear-gradient(135deg, #2456E6 50%, #E11D2E 50%)', fg: '#FFFFFF' },
   // Past clubs
