@@ -8,6 +8,8 @@ import FactsTicker from '@/components/FactsTicker'
 import { doubledInRound } from '@/lib/achievements'
 import { splitName } from '@/lib/names'
 import ClubAvatar from '@/components/ClubAvatar'
+import MatchupPreview from '@/components/MatchupPreview'
+import { buildMatchupPreview } from '@/lib/matchupPreview'
 
 const SLOT_ORDER = ['P', 'C', 'B1', 'B2', 'B3', 'SS', 'LF', 'CF', 'RF', 'DP', 'PB', 'DR',
   'BENCH1', 'BENCH2', 'BENCH3', 'BENCH4']
@@ -246,6 +248,12 @@ export default async function Matchups({ searchParams }: { searchParams: Promise
   const doubledMap = await doubledInRound(supabase, grade, round?.round_number ?? null)
   const doubled = new Set(doubledMap.keys())
 
+  // Pre-game preview: from lock until the round is scored, for the manager's own matchup
+  const themId = user && myMatchup ? (myMatchup.user_a === user.id ? myMatchup.user_b : myMatchup.user_a) : null
+  const preview = round && user && myMatchup && themId && !scored
+    ? await buildMatchupPreview(supabase, grade, round, user.id, themId, doubled).catch(() => null)
+    : null
+
   return (
     <main className="min-h-screen flex flex-col" style={{ background: T.field }}>
       <Nav />
@@ -323,6 +331,10 @@ export default async function Matchups({ searchParams }: { searchParams: Promise
                   </div>
                 </div>
               </div>
+              {preview && user && themId && (
+                <MatchupPreview data={preview} gradeLabel={grade === 'mens' ? "Men's" : "Women's"}
+                  roundNumber={round.round_number} myName={nameOf(user.id)} theirName={nameOf(themId)} />
+              )}
               <div className="flex flex-col sm:flex-row gap-6 mb-4">
                 <TeamCard title={nameOf(myMatchup.user_a)} slots={lineupA?.lineup_slots ?? []} T={T} winner={!!aWins} pointsByPlayer={pointsByPlayer} earnedByPlayer={earnedA} pointsRoundLabel={pointsRoundNumber != null ? `Rd ${pointsRoundNumber}` : null} doubled={doubled} provisional={cardProvisional} />
                 <TeamCard title={nameOf(myMatchup.user_b)} slots={lineupB?.lineup_slots ?? []} T={T} winner={!!bWins} pointsByPlayer={pointsByPlayer} earnedByPlayer={earnedB} pointsRoundLabel={pointsRoundNumber != null ? `Rd ${pointsRoundNumber}` : null} doubled={doubled} provisional={cardProvisional} />
