@@ -48,6 +48,11 @@ export function clubJourney(name: string, grade: string, currentClub: string, cu
   }
   const code = CODE_OF_CLUB[currentClub]
   if (code && currentGames > 0) bySeason.set(CURRENT_SEASON_END, [{ code, games: currentGames }])
+  const top = (end: number) => [...(bySeason.get(end) ?? [])].sort((a, b) => b.games - a.games)[0]?.code
+  /* 2013/14 has no stats file. A player at the same club the season before and
+     the season after is taken to have been there in 2013/14 too (games unknown,
+     so 0). Different clubs either side stays blank until Nate confirms. */
+  if (!bySeason.has(14) && top(13) && top(13) === top(15)) bySeason.set(14, [{ code: top(13)!, games: 0 }])
   return [...bySeason.entries()].sort((a, b) => a[0] - b[0])
     .map(([end, clubs]) => ({ end, clubs: clubs.sort((a, b) => b.games - a.games) }))
 }

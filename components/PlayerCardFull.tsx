@@ -571,7 +571,7 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
                   const cm = j ? clubMeta(j.clubs[0].code) : null
                   return (
                     <div key={y}
-                      title={j ? j.clubs.map(c => `${clubMeta(c.code).name} ${c.games}`).join(', ') : 'No record'}
+                      title={j ? j.clubs.map(c => (c.games ? `${clubMeta(c.code).name} ${c.games}` : clubMeta(c.code).name)).join(', ') : 'No record'}
                       style={{
                         height: '26px', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontFamily: 'var(--font-heading)', fontSize: '9px', fontWeight: 800,
