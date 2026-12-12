@@ -7,6 +7,8 @@ import { aklNfcLive } from '@/lib/aucklandNfc'
    date or until the user closes it (remembered on this device). To run a new
    one, change KEY, the wording and the end date. */
 const KEY = 'gf-ann-akl-nfc-2027'
+// /nfs carries its own permanent NFC banner, so the pop-up stays off there
+const EXACT_QUIET = ['/nfs']
 const QUIET_PATHS = ['/admin', '/login', '/register', '/nfs/auckland-nfc']
 
 export default function AnnouncementBanner() {
@@ -28,7 +30,7 @@ export default function AnnouncementBanner() {
   }
 
   if (!show) return null
-  if (QUIET_PATHS.some(p => pathname?.startsWith(p))) return null
+  if (QUIET_PATHS.some(p => pathname?.startsWith(p)) || EXACT_QUIET.includes(pathname ?? '')) return null
 
   return (
     <div className="fixed left-3 right-3 z-30 rounded-xl"

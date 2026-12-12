@@ -4,6 +4,7 @@ import FactsTicker from '@/components/FactsTicker'
 import SandboxBanner from '@/components/SandboxBanner'
 import NfsBackdrop from '@/components/NfsBackdrop'
 import ViewTicker from '@/components/ViewTicker'
+import NfcTeamBanner from '@/components/NfcTeamBanner'
 
 const COBALT = '#2456E6'
 const GOLD = '#E8C15A'
@@ -22,6 +23,9 @@ export default function NFS() {
          door: it lifts and warms on hover, and the ribbon itself carries the
          invitation rather than a caption sitting underneath it. */}
       <div style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 74px)', paddingBottom: '18px' }}>
+        <div style={{ padding: '0 20px', marginBottom: '16px' }}>
+          <NfcTeamBanner />
+        </div>
         <a href="/nfs/records" className="gf-book block"
           style={{ padding: '0 20px', maxWidth: '860px', marginLeft: 'auto', marginRight: 'auto', position: 'relative' }}>
           <style>{`

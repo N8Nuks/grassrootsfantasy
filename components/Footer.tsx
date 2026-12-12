@@ -25,6 +25,13 @@ const COLUMNS: { title: string; accent: string; links: { label: string; href: st
     ],
   },
   {
+    title: 'NFC Teams',
+    accent: '#7FA2FF',
+    links: [
+      { label: 'Auckland Men', href: '/nfs/auckland-nfc' },
+    ],
+  },
+  {
     title: 'Learn',
     accent: '#E8983A',
     links: [
@@ -72,7 +79,7 @@ export default function Footer() {
 
       {/* Directory */}
       <div style={{ maxWidth: '1100px', marginLeft: 'auto', marginRight: 'auto', padding: '48px 24px 36px' }}>
-        <nav aria-label="Site directory" className="grid grid-cols-2 lg:grid-cols-4" style={{ columnGap: '32px', rowGap: '36px' }}>
+        <nav aria-label="Site directory" className="grid grid-cols-2 lg:grid-cols-5" style={{ columnGap: '32px', rowGap: '36px' }}>
           {COLUMNS.map(col => (
             <div key={col.title}>
               <p className="text-[10px] font-black uppercase tracking-[0.28em]" style={{ color: col.accent, marginBottom: '12px' }}>
