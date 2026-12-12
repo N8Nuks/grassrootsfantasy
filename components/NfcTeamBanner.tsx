@@ -2,7 +2,7 @@
    /nfs under the nav). Not dismissible; take it off the page to retire it. */
 export default function NfcTeamBanner() {
   return (
-    <a href="/nfs/auckland-nfc" className="gf-nfc-ban block rounded-xl"
+    <a href="/nfs/nfc-teams" className="gf-nfc-ban block rounded-xl"
       style={{
         maxWidth: '820px', marginLeft: 'auto', marginRight: 'auto',
         background: 'linear-gradient(100deg, #1A3FB8 0%, #2456E6 100%)',

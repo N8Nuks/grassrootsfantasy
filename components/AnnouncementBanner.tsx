@@ -9,7 +9,7 @@ import { aklNfcLive } from '@/lib/aucklandNfc'
 const KEY = 'gf-ann-akl-nfc-2027'
 // /nfs carries its own permanent NFC banner, so the pop-up stays off there
 const EXACT_QUIET = ['/nfs']
-const QUIET_PATHS = ['/admin', '/login', '/register', '/nfs/auckland-nfc']
+const QUIET_PATHS = ['/admin', '/login', '/register', '/nfs/nfc-teams']
 
 export default function AnnouncementBanner() {
   const pathname = usePathname()
@@ -55,7 +55,7 @@ export default function AnnouncementBanner() {
             15 GF players picked for the National Fastpitch Championship · 18–21 Feb 2027, Rosedale Park
           </p>
         </div>
-        <a href="/nfs/auckland-nfc" onClick={close}
+        <a href="/nfs/nfc-teams" onClick={close}
           className="shrink-0 rounded-full text-xs font-bold"
           style={{ background: '#FFFFFF', color: '#1A3FB8', padding: '6px 12px' }}>
           See the team

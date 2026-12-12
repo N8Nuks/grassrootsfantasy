@@ -28,6 +28,9 @@ export const AKL_NFC_TEAM: { name: string; club: string }[] = [
   { name: 'Floyd Nola', club: 'Ramblers' },
 ]
 
+/* Auckland Women's NFC team — add players here once named. */
+export const AKL_NFC_WOMEN: { name: string; club: string }[] = []
+
 const NAMES = new Set(AKL_NFC_TEAM.map(p => p.name.toLowerCase()))
 
 export const inAklNfcTeam = (name: string, grade: string) =>
