@@ -7,6 +7,7 @@
    The current season is added live from the card's own stats. */
 
 export const CURRENT_SEASON_END = 27   // 2026/27
+const MAX_FILL = 3                      // longest gap filled from the clubs either side
 
 export type ClubMeta = { name: string; bg: string; fg: string }
 
@@ -49,10 +50,21 @@ export function clubJourney(name: string, grade: string, currentClub: string, cu
   const code = CODE_OF_CLUB[currentClub]
   if (code && currentGames > 0) bySeason.set(CURRENT_SEASON_END, [{ code, games: currentGames }])
   const top = (end: number) => [...(bySeason.get(end) ?? [])].sort((a, b) => b.games - a.games)[0]?.code
-  /* 2013/14 has no stats file. A player at the same club the season before and
-     the season after is taken to have been there in 2013/14 too (games unknown,
-     so 0). Different clubs either side stays blank until Nate confirms. */
-  if (!bySeason.has(14) && top(13) && top(13) === top(15)) bySeason.set(14, [{ code: top(13)!, games: 0 }])
+  /* Gaps. 2013/14 has no stats file, and in other years a player can simply be
+     missing from the Premier stats. When the club is the same on both sides of
+     a gap of up to MAX_FILL seasons, the player is taken to have stayed there
+     (games unknown, so 0). A player who has only ever had one club has every
+     gap filled, however long. Different clubs either side, or a longer break
+     for a player with more than one club, stays blank until Nate confirms. */
+  const years = [...bySeason.keys()].sort((x, y) => x - y)
+  const oneClub = new Set([...bySeason.values()].flatMap(cs => cs.map(c => c.code))).size === 1
+  for (let i = 0; i + 1 < years.length; i++) {
+    const from = years[i], to = years[i + 1]
+    const gap = to - from - 1
+    if (gap < 1 || top(from) !== top(to)) continue
+    if (gap > MAX_FILL && !oneClub) continue   // a one-club player's gaps always fill
+    for (let y = from + 1; y < to; y++) bySeason.set(y, [{ code: top(from)!, games: 0 }])
+  }
   return [...bySeason.entries()].sort((a, b) => a[0] - b[0])
     .map(([end, clubs]) => ({ end, clubs: clubs.sort((a, b) => b.games - a.games) }))
 }

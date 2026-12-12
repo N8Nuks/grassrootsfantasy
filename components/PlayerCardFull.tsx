@@ -217,12 +217,15 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
   for (const j of journey) for (const c of j.clubs) clubTotals.set(c.code, (clubTotals.get(c.code) ?? 0) + c.games)
   const placedGames = [...clubTotals.values()].reduce((sum, g) => sum + g, 0)
   let noRecord = Math.max(Number(st.career_games ?? 0) - placedGames, 0)
-  /* 2013/14 has no stats file. When that season has been filled in from the
-     clubs either side (it carries 0 games), the unplaced career games are
-     that season's, so they go to that club. */
-  const filled14 = journeyBy.get(14)?.clubs.find(c => c.games === 0)
-  if (filled14 && noRecord > 0) {
-    clubTotals.set(filled14.code, (clubTotals.get(filled14.code) ?? 0) + noRecord)
+  /* Seasons filled in from the clubs either side carry 0 games. When they all
+     point at one club, the unplaced career games belong to those seasons, so
+     they go to that club. */
+  const filledCodes = new Set(journey.flatMap(j => j.clubs.filter(c => c.games === 0).map(c => c.code)))
+  // A one-club player's unplaced games can only be that club's
+  const onlyClub = clubTotals.size === 1 ? [...clubTotals.keys()][0] : null
+  if (noRecord > 0 && (filledCodes.size === 1 || onlyClub)) {
+    const code = onlyClub ?? [...filledCodes][0]
+    clubTotals.set(code, (clubTotals.get(code) ?? 0) + noRecord)
     noRecord = 0
   }
   const clubRows = [...clubTotals.entries()].sort((a, b) => b[1] - a[1])
