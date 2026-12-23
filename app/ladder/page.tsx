@@ -78,7 +78,7 @@ export default async function Ladder({ searchParams }: { searchParams: Promise<{
     return t?.is_house === true || (t?.hide_from_boards === true && id !== user?.id)
   }
 
-  type Row = { id: string; team: string; club: string; main: string; sub: string; sortKey: number; tieKey: number; unranked?: boolean }
+  type Row = { id: string; team: string; club: string; main: string; sub: string; sortKey: number; tieKey: number; tieKey2?: number; unranked?: boolean }
   let rows: Row[] = []
   let weeklyRoundNumber: number | null = null
   if (view === 'points') {
@@ -111,7 +111,8 @@ export default async function Ladder({ searchParams }: { searchParams: Promise<{
     }
     /* Ranked on wins, not win rate. A late joiner can't out-accumulate a team
        that's played all season, so nobody needs a games-played minimum and
-       nobody gets shut out for starting late. Percentage breaks the tie. */
+       nobody gets shut out for starting late. Percentage breaks the tie, then
+       points scored in matchups (the same order that seeds the H2H finals). */
     rows = [...recs.entries()].map(([id, r]) => {
       const games = r.w + r.d + r.l
       const pct = games ? (r.w + 0.5 * r.d) / games : 0
@@ -122,7 +123,7 @@ export default async function Ladder({ searchParams }: { searchParams: Promise<{
         id, team: nameOf(id), club: clubOf(id),
         main: `${r.w}–${r.d}–${r.l}`,
         sub: `${pct.toFixed(3).replace(/^0/, '')} · ${r.pf} pts`,
-        sortKey: r.w + 0.5 * r.d, tieKey: pct,
+        sortKey: r.w + 0.5 * r.d, tieKey: pct, tieKey2: r.pf,
         unranked: !qualified,
       }
     })
@@ -174,7 +175,8 @@ export default async function Ladder({ searchParams }: { searchParams: Promise<{
 
   if (view === 'h2h') {
     rows.sort((a, b) =>
-      Number(!!a.unranked) - Number(!!b.unranked) || b.sortKey - a.sortKey || b.tieKey - a.tieKey)
+      Number(!!a.unranked) - Number(!!b.unranked) || b.sortKey - a.sortKey || b.tieKey - a.tieKey
+      || (b.tieKey2 ?? 0) - (a.tieKey2 ?? 0))
   } else if (view !== 'clubs') {
     rows.sort((a, b) => b.sortKey - a.sortKey || b.tieKey - a.tieKey)
   }

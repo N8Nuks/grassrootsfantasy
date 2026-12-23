@@ -101,41 +101,42 @@ export async function buildMatchupPreview(
   const house = new Set(((teams ?? []) as { id: string; is_house: boolean | null }[]).filter(t => t.is_house).map(t => t.id))
 
   // Every decided matchup in the grade, paged — the H2H ladder needs them all
-  type M = { round_id: string; user_a: string; user_b: string; points_a: number | null; points_b: number | null }
+  type M = { round_id: string; user_a: string; user_b: string; points_a: number | null; points_b: number | null; score_a: number | null; score_b: number | null }
   const decided: M[] = []
   for (let from = 0; from < 10000; from += 1000) {
     const { data } = await supabase.from('matchups')
-      .select('round_id, user_a, user_b, points_a, points_b')
+      .select('round_id, user_a, user_b, points_a, points_b, score_a, score_b')
       .eq('grade', grade).not('points_a', 'is', null).range(from, from + 999)
     decided.push(...((data ?? []) as M[]))
     if (!data || data.length < 1000) break
   }
-  type Rec = { w: number; d: number; l: number }
+  type Rec = { w: number; d: number; l: number; pf: number }
   const recs = new Map<string, Rec>()
   const resultOf = new Map<string, 'W' | 'L' | 'D'>()   // `${owner}:${round_id}`
-  const add = (id: string, pts: number, roundId: string) => {
+  const add = (id: string, pts: number, roundId: string, pf: number) => {
     const res = pts === 1 ? 'W' : pts === 0.5 ? 'D' : 'L'
     resultOf.set(`${id}:${roundId}`, res)
     if (house.has(id)) return
-    const r = recs.get(id) ?? { w: 0, d: 0, l: 0 }
+    const r = recs.get(id) ?? { w: 0, d: 0, l: 0, pf: 0 }
     if (res === 'W') r.w++; else if (res === 'D') r.d++; else r.l++
+    r.pf += pf
     recs.set(id, r)
   }
   // Only rounds before this one, so the insights read the same after the
   // round is scored as they did at lock
   for (const m of decided) {
     if (!((roundNo.get(m.round_id) ?? Infinity) < round.round_number)) continue
-    add(m.user_a, Number(m.points_a), m.round_id)
-    add(m.user_b, Number(m.points_b), m.round_id)
+    add(m.user_a, Number(m.points_a), m.round_id, Number(m.score_a ?? 0))
+    add(m.user_b, Number(m.points_b), m.round_id, Number(m.score_b ?? 0))
   }
-  // Same order as the H2H ladder: wins (a draw is half), then win rate
+  // Same order as the H2H ladder: wins (a draw is half), then win rate, then points
   const key = (r: Rec) => {
     const g = r.w + r.d + r.l
     return [r.w + 0.5 * r.d, g ? (r.w + 0.5 * r.d) / g : 0]
   }
   const ranked = [...recs.entries()].sort((a, b) => {
     const [ka, ta] = key(a[1]), [kb, tb] = key(b[1])
-    return kb - ka || tb - ta
+    return kb - ka || tb - ta || b[1].pf - a[1].pf
   }).map(e => e[0])
   const rankOf = (id: string) => { const i = ranked.indexOf(id); return i === -1 ? null : i + 1 }
   const recordOf = (id: string) => {
