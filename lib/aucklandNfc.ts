@@ -1,14 +1,19 @@
 /* Auckland Men's team for the 2027 National Fastpitch Championship
    (18–21 Feb 2027, Rosedale Park, North Harbour). Named 12 Dec 2026.
 
-   For three weeks the selected players show the Auckland badge on the front of
-   their card, with an "AUCKLAND · NFC 2027" ribbon, and every user sees the
-   announcement banner. Both switch off on their own at the date below. The
-   badge itself (akl_senior) stays on the career face for good. */
+   Selected men and women show the Auckland badge on the front of their card,
+   with an "AUCKLAND · NFC 2027" ribbon, up to and including 17 Feb 2027 (the
+   day before the tournament). The badge itself (akl_senior) stays on the
+   career face for good. */
 
-export const AKL_NFC_UNTIL = Date.parse('2027-01-03T00:00:00+13:00')
+export const AKL_NFC_UNTIL = Date.parse('2027-02-18T00:00:00+13:00')
 
 export const aklNfcLive = (now: number = Date.now()) => now < AKL_NFC_UNTIL
+
+/* The pop-up announcement (women's team) runs for three weeks, to the end of 13 Jan. */
+export const AKL_NFC_BANNER_UNTIL = Date.parse('2027-01-14T00:00:00+13:00')
+
+export const aklNfcBannerLive = (now: number = Date.now()) => now < AKL_NFC_BANNER_UNTIL
 
 /* selections = Auckland NFC teams the player has been named in, counting this
    one (2027). From the NFC stats files 2011/12–2025/26 plus Nate's additions:
@@ -58,10 +63,13 @@ export const AKL_NFC_WOMEN: NfcPick[] = [
 /* Places still to be named in the women's team — set to 0 once they are added above. */
 export const AKL_NFC_WOMEN_TBC = 2
 
-const NAMES = new Set(AKL_NFC_TEAM.map(p => p.name.toLowerCase()))
+const NAMES = {
+  mens: new Set(AKL_NFC_TEAM.map(p => p.name.toLowerCase())),
+  womens: new Set(AKL_NFC_WOMEN.map(p => p.name.toLowerCase())),
+}
 
 export const inAklNfcTeam = (name: string, grade: string) =>
-  grade === 'mens' && NAMES.has(name.trim().toLowerCase())
+  (grade === 'mens' || grade === 'womens') && NAMES[grade].has(name.trim().toLowerCase())
 
 export const ordinal = (n: number) => {
   const t = n % 100

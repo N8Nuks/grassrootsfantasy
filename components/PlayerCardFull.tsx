@@ -134,7 +134,7 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
   // An achievement is celebrated on every card, owned or not
   const ms = milestones ?? []
   const hasMs = ms.length > 0
-  // Auckland NFC 2027 selection — on the front for three weeks only
+  // Auckland NFC 2027 selection — on the front until 17 Feb 2027
   const aklNfc = aklNfcLive() && inAklNfcTeam(player.name, grade)
 
   /* Three faces on two physical sides. Rotation only ever increases, so the

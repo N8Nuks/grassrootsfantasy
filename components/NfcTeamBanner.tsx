@@ -1,3 +1,5 @@
+import { AKL_NFC_TEAM, AKL_NFC_WOMEN } from '@/lib/aucklandNfc'
+
 /* NFC teams banner — a permanent, in-page link to the NFC team list (sits on
    /nfs under the nav). Not dismissible; take it off the page to retire it. */
 export default function NfcTeamBanner() {
@@ -21,15 +23,15 @@ export default function NfcTeamBanner() {
         <img src="/badges/10-auckland-senior.png" alt="" aria-hidden style={{ height: '44px', width: 'auto', flexShrink: 0 }} />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-black text-white uppercase tracking-wide" style={{ fontFamily: 'var(--font-heading)' }}>
-            Auckland Men&apos;s NFC team named
+            Auckland NFC teams named
           </span>
           <span className="block text-xs" style={{ color: '#DDE4F5', marginTop: '2px' }}>
-            15 GF players picked for the National Fastpitch Championship · 18–21 Feb 2027, Rosedale Park
+            {AKL_NFC_TEAM.length} men and {AKL_NFC_WOMEN.length} women picked for the National Fastpitch Championship · 18–21 Feb 2027, Rosedale Park
           </span>
         </span>
         <span className="shrink-0 rounded-full text-xs font-bold"
           style={{ background: '#FFFFFF', color: '#1A3FB8', padding: '6px 12px' }}>
-          See the team
+          See the teams
         </span>
       </span>
     </a>
