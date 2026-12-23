@@ -60,7 +60,7 @@ export default async function NfcTeams({ searchParams }: { searchParams: Promise
     <main className="min-h-screen flex flex-col" style={{ background: '#0D0D0F' }}>
       <Nav />
 
-      <section className="relative px-6 sm:px-12 overflow-hidden" style={{ paddingTop: '90px', paddingBottom: '36px' }}>
+      <section className="relative overflow-hidden" style={{ padding: 'calc(env(safe-area-inset-top, 0px) + 100px) 20px 36px' }}>
         <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 75% 55% at 50% 0%, #10214D 0%, #0D0D0F 70%)' }} />
         <div className="relative z-10 text-center" style={{ maxWidth: '740px', marginLeft: 'auto', marginRight: 'auto' }}>
           <a href="/nfs" className="inline-block text-xs font-black uppercase tracking-[0.2em]"
@@ -69,10 +69,10 @@ export default async function NfcTeams({ searchParams }: { searchParams: Promise
           </a>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/badges/10-auckland-senior.png" alt="Auckland Senior badge"
-            className="mx-auto" style={{ height: '110px', width: 'auto', marginBottom: '14px', filter: 'drop-shadow(0 4px 14px #000000B0)' }} />
-          <p className="text-xs font-black uppercase tracking-[0.3em] mb-3" style={{ color: GOLD }}>National Fastpitch Championship</p>
-          <div className="mx-auto mb-6 h-px w-24" style={{ background: COBALT }} />
-          <h1 className="text-4xl sm:text-5xl font-black text-white mb-5" style={{ fontFamily: 'var(--font-heading)' }}>
+            style={{ display: 'block', height: '110px', width: 'auto', margin: '0 auto 16px', filter: 'drop-shadow(0 4px 14px #000000B0)' }} />
+          <p className="text-xs font-black uppercase tracking-[0.3em]" style={{ color: GOLD, marginBottom: '14px' }}>National Fastpitch Championship</p>
+          <div className="h-px w-24" style={{ background: COBALT, margin: '0 auto 22px' }} />
+          <h1 className="text-4xl sm:text-5xl font-black text-white" style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>
             NFC Teams
           </h1>
           <p className="text-sm text-white/70 leading-relaxed" style={{ maxWidth: '540px', marginLeft: 'auto', marginRight: 'auto', marginBottom: '22px' }}>
@@ -83,7 +83,7 @@ export default async function NfcTeams({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      <section className="px-6 sm:px-12" style={{ borderTop: '1px solid #ffffff0a', paddingTop: '30px', paddingBottom: '60px' }}>
+      <section style={{ borderTop: '1px solid #ffffff0a', padding: '30px 20px 60px' }}>
         <p className="text-center text-[11px] font-black uppercase tracking-[0.3em]" style={{ color: SILVER, marginBottom: '18px' }}>
           Auckland {isWomen ? 'Women' : 'Men'}{team.length ? ` · ${team.length} players` : ''}
         </p>

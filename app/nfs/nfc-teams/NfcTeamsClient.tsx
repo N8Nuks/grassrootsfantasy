@@ -53,7 +53,7 @@ export default function NfcTeamsClient({ team, cards, grade, siteTheme, cardStyl
       </div>
 
       {open && card && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: '#000000CC' }} onClick={() => setOpen(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: '#000000CC', padding: '16px' }} onClick={() => setOpen(null)}>
           <div className="w-full" style={{ maxWidth: '380px' }} onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-center gap-2 rounded-xl"
               style={{ background: 'linear-gradient(100deg, #1A3FB8 0%, #2456E6 100%)', padding: '8px 12px', marginBottom: '12px' }}>
@@ -71,7 +71,7 @@ export default function NfcTeamsClient({ team, cards, grade, siteTheme, cardStyl
               cardStyle={cardStyle}
               flippable={true}
             />
-            <button onClick={() => setOpen(null)} className="w-full text-center text-xs font-bold uppercase tracking-widest mt-4" style={{ color: '#F5F1E880' }}>Close</button>
+            <button onClick={() => setOpen(null)} className="w-full text-center text-xs font-bold uppercase tracking-widest" style={{ color: '#F5F1E880', marginTop: '16px' }}>Close</button>
           </div>
         </div>
       )}
