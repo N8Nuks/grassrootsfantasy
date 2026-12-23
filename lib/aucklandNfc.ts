@@ -35,8 +35,28 @@ export const AKL_NFC_TEAM: NfcPick[] = [
   { name: 'Floyd Nola', club: 'Ramblers', selections: 5 },
 ]
 
-/* Auckland Women's NFC team — add players here once named. */
-export const AKL_NFC_WOMEN: NfcPick[] = []
+/* Auckland Women's NFC team — named 22 Dec 2026, 13 players with 2 still to be
+   confirmed. selections counted the same way, from the women's NFC stats files
+   (2011/12–2013/14, 2016/17–2025/26; no 2014/15 or 2015/16 files — Kyla Bromhead is counted for both — and no NFC in
+   2021/22). Names use the GF spelling so each row opens its card. */
+export const AKL_NFC_WOMEN: NfcPick[] = [
+  { name: 'Karstein Fuimaono', club: 'Ramblers', selections: 1 },
+  { name: 'Jessie Jackson', club: 'Ramblers', selections: 2 },
+  { name: 'Meeki Cooper Nicola', club: 'Waitakere', selections: 4 },
+  { name: 'Carina Hale', club: 'Waitakere', selections: 3 },
+  { name: 'Shyah Hale', club: 'Waitakere', selections: 5 },
+  { name: 'Loran Parker', club: 'Otahuhu', selections: 7 },
+  { name: 'Jaimee Hoani', club: 'Marist United', selections: 2 },
+  { name: 'Ava Prescott', club: 'Marist United', selections: 3 },
+  { name: 'Trinity Waiwiri-Toka', club: 'Marist United', selections: 1 },
+  { name: 'Skye Weatherley', club: 'Marist United', selections: 1 },
+  { name: 'Shae Sever', club: 'Otahuhu', selections: 1 },
+  { name: 'Clover Alapaki', club: 'Otahuhu', selections: 4 },
+  { name: 'Kyla Bromhead', club: 'Waitakere', selections: 12 },
+]
+
+/* Places still to be named in the women's team — set to 0 once they are added above. */
+export const AKL_NFC_WOMEN_TBC = 2
 
 const NAMES = new Set(AKL_NFC_TEAM.map(p => p.name.toLowerCase()))
 

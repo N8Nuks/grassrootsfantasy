@@ -1,7 +1,7 @@
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import GradeSwitch from '@/components/GradeSwitch'
-import { AKL_NFC_TEAM, AKL_NFC_WOMEN } from '@/lib/aucklandNfc'
+import { AKL_NFC_TEAM, AKL_NFC_WOMEN, AKL_NFC_WOMEN_TBC } from '@/lib/aucklandNfc'
 import { splitName } from '@/lib/names'
 import { createClient } from '@/lib/supabase/server'
 import type { FullCardPlayer } from '@/components/PlayerCardFull'
@@ -92,6 +92,11 @@ export default async function NfcTeams({ searchParams }: { searchParams: Promise
         )}
         <NfcTeamsClient team={team} cards={cards} grade={grade}
           siteTheme={siteTheme} cardStyle={cardStyle} />
+        {isWomen && team.length > 0 && AKL_NFC_WOMEN_TBC > 0 && (
+          <p className="text-center text-xs font-black uppercase tracking-[0.2em]" style={{ color: GOLD, marginTop: '22px' }}>
+            {AKL_NFC_WOMEN_TBC} players to be confirmed
+          </p>
+        )}
       </section>
 
       <Footer />
