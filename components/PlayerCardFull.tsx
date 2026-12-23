@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { theme, type Grade } from '@/lib/clubhouse'
 import { splitName } from '@/lib/names'
 import { silhouetteFor, MILESTONE_ACCENT, type CardMilestone } from '@/components/PlayerCard'
-import { aklNfcLive, inAklNfcTeam } from '@/lib/aucklandNfc'
+import { aklNfcLive, aklNfcTitles, inAklNfcTeam } from '@/lib/aucklandNfc'
 import { clubJourney, clubMeta, CURRENT_SEASON_END } from '@/lib/clubJourney'
 
 const TIER_META: Record<string, { label: string; accent: string; ink: string; ghost: string }> = {
@@ -136,6 +136,8 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
   const hasMs = ms.length > 0
   // Auckland NFC 2027 selection — on the front until 17 Feb 2027
   const aklNfc = aklNfcLive() && inAklNfcTeam(player.name, grade)
+  // NFC titles won with Auckland — on the career face for good
+  const nfcTitles = aklNfcTitles(player.name, grade)
 
   /* Three faces on two physical sides. Rotation only ever increases, so the
      side turning away is edge-on (invisible) at the halfway point — that's when
@@ -563,6 +565,20 @@ export default function PlayerCardFull({ player, grade, owned, siteTheme, cardSt
               style={{ color: T.textDim, background: '#ffffff08', border: '1px solid #ffffff12', padding: '10px 12px', marginBottom: '18px' }}>
               Longevity badges, rep honours and career games arrive with the real competition in September.
             </p>
+          )}
+
+          {/* NFC titles won with Auckland */}
+          {nfcTitles.length > 0 && (
+            <div className="flex items-center rounded-lg"
+              style={{ gap: '12px', background: 'linear-gradient(100deg, #1A3FB8 0%, #2456E6 100%)', border: '1px solid #E8C15A80', padding: '10px 12px', marginBottom: '18px' }}>
+              <span className="text-3xl font-black leading-none" style={{ fontFamily: 'var(--font-heading)', color: '#FFD700' }}>{nfcTitles.length}</span>
+              <span className="min-w-0">
+                <span className="block text-[10px] font-black uppercase tracking-widest" style={{ color: '#FFFFFF' }}>
+                  NFC {nfcTitles.length === 1 ? 'title' : 'titles'} with Auckland
+                </span>
+                <span className="block text-[10px] font-bold" style={{ color: '#FFFFFFCC', marginTop: '3px', lineHeight: 1.4 }}>{nfcTitles.join(' · ')}</span>
+              </span>
+            </div>
           )}
 
           {/* Career batting */}

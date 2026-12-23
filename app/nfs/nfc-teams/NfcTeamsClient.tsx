@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import PlayerCardFull, { type FullCardPlayer } from '@/components/PlayerCardFull'
-import { type NfcPick, ordinal } from '@/lib/aucklandNfc'
+import { type NfcPick, ordinal, titleCount } from '@/lib/aucklandNfc'
 import { splitName } from '@/lib/names'
 
 const COBALT = '#2456E6'
@@ -41,6 +41,11 @@ export default function NfcTeamsClient({ team, cards, grade, siteTheme, cardStyl
                 <span className="block text-[10px] font-bold uppercase tracking-widest" style={{ color: SILVER }}>
                   {p.club} · <span style={{ color: p.selections <= 1 ? GOLD : '#F5F1E8B0' }}>{pickLine(p.selections)}</span>
                 </span>
+                {!!p.titles?.length && (
+                  <span className="block text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD, marginTop: '2px' }}>
+                    ★ {titleCount(p.titles.length)}
+                  </span>
+                )}
               </span>
               <span className="shrink-0 flex flex-col items-center" style={{ minWidth: '40px' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,7 +65,7 @@ export default function NfcTeamsClient({ team, cards, grade, siteTheme, cardStyl
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/badges/10-auckland-senior.png" alt="" aria-hidden style={{ height: '28px', width: 'auto' }} />
               <span className="text-xs font-black uppercase tracking-widest text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-                {open.selections <= 1 ? 'Auckland debut · NFC 2027' : `Auckland selections: ${open.selections}`}
+                {open.selections <= 1 ? 'Auckland debut · NFC 2027' : `Auckland selections: ${open.selections}${open.titles?.length ? ` · ${titleCount(open.titles.length)}` : ''}`}
               </span>
             </div>
             <PlayerCardFull
