@@ -2,7 +2,7 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { CAREER_RECORDS } from '@/lib/nfsRecords'
+import { loadCareerRecords } from '@/lib/careerRecords'
 import { splitName } from '@/lib/names'
 import SeasonRecords, { type SeasonRec } from './SeasonRecords'
 import MilestonesPopout, { type MilestoneEntry } from './MilestonesPopout'
@@ -83,6 +83,9 @@ export default async function BookOfRecords({ searchParams }: { searchParams: Pr
       milestone: Number(e.milestone),
       round: Number(e.round_number),
     }))
+
+  // Career records: lifetime file plus everything loaded this season
+  const careerSets = await loadCareerRecords(createAdminClient(), grade)
 
   // Single-season records: public at launch, admin-only until then
   let showSeason = SEASON_RECORDS_PUBLIC
@@ -404,7 +407,7 @@ export default async function BookOfRecords({ searchParams }: { searchParams: Pr
             </div>
 
             <div className="bk-cols">
-              {CAREER_RECORDS[grade].map(set => (
+              {careerSets.map(set => (
                 <section key={set.key} className="bk-frame bk-set">
                   <h3 className="bk-gold">{set.label}</h3>
                   {set.note && <p className="bk-note">{set.note}</p>}
@@ -421,8 +424,8 @@ export default async function BookOfRecords({ searchParams }: { searchParams: Pr
           </div>
 
           <p className="bk-close">
-            Career totals from the NFS lifetime stats, 2004 to 2026. Season-by-season marks
-            are entered as the older scorebooks are transcribed.
+            Career totals from the NFS lifetime stats, 2004 to 2026, plus this season to date.
+            Season-by-season marks are entered as the older scorebooks are transcribed.
           </p>
         </div>
       </div>
