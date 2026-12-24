@@ -1,7 +1,7 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC, NO_ASSOCIATION } from '@/lib/nfc/config'
 import { showPoints, standings } from '@/lib/nfc/scoring'
-import { nfcDays, nfcGames, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
+import { nfcDays, nfcGames, nfcCaptains, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
 import { dayName } from '@/lib/nfc/window'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -11,8 +11,8 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
   const grade = (await searchParams).grade === 'womens' ? 'womens' : 'mens'
   const { user } = await nfcGate()
   const db = createAdminClient()
-  const [days, games, allLineups, allManagers, staffRes] = await Promise.all([
-    nfcDays(grade), nfcGames(grade), nfcLineups(grade),
+  const [days, games, allLineups, captains, allManagers, staffRes] = await Promise.all([
+    nfcDays(grade), nfcGames(grade), nfcLineups(grade), nfcCaptains(grade),
     nfcManagers(),
     db.from('profiles').select('id').eq('is_admin', true),
   ])
@@ -22,7 +22,7 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
 
   // Staff can't win: left out once public. In the preview they rank, so it can be tested.
   const lineups = allLineups.filter(l => managers.has(l.user_id) && (!NFC_PUBLIC || !staff.has(l.user_id)))
-  const table = standings(lineups, games)
+  const table = standings(lineups, games, captains)
   const started = days.filter(d => games.some(g => g.day === d.day))
 
   const groups = new Map<string, typeof table>()

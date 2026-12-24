@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NFC_PUBLIC, type NfcGrade } from './config'
+import type { Picks } from './captains'
 import type { RosterPlayer } from './roster'
 import type { Lineup, NfcGame } from './scoring'
 import type { NfcPlayer, Squad } from './squad'
@@ -90,6 +91,16 @@ export async function nfcLineups(grade: NfcGrade, userId?: string): Promise<Line
     if (userId) q = q.eq('user_id', userId)
     return q.order('user_id').order('day').range(from, to)
   })
+}
+
+/* Captain for the Day picks, by manager */
+export async function nfcCaptains(grade: NfcGrade, userId?: string): Promise<Map<string, Picks>> {
+  const rows = await everyRow<{ user_id: string; picks: Picks }>('nfc_captains', (from, to) => {
+    let q = createAdminClient().from('nfc_captains').select('user_id, picks').eq('grade', grade)
+    if (userId) q = q.eq('user_id', userId)
+    return q.order('user_id').range(from, to)
+  })
+  return new Map(rows.map(r => [r.user_id, r.picks]))
 }
 
 /* Supabase returns 1,000 rows at most and doesn't say when it has stopped

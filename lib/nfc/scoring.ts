@@ -1,3 +1,4 @@
+import { inTeam, multiplier, type Pick, type Picks } from './captains'
 import { SLOTS } from './config'
 import type { Squad } from './squad'
 
@@ -29,16 +30,19 @@ export function gamePoints(line: StatLine): number {
 
 export const showPoints = (hundredths: number) => String(Math.round(hundredths) / 100)
 
-export type SlotScore = { slot: string; playerId: string; points: number; games: number }
+export type SlotScore = { slot: string; playerId: string; points: number; games: number; times: number }
 
 /* A squad's score for one day: every point all 16 players score, in every game
    they play that day (Nate, 24 Dec 2026). A game a player misses adds nothing,
-   and nobody covers for them. */
-export function scoreDay(squad: Squad, games: NfcGame[]): { total: number; slots: SlotScore[] } {
+   and nobody covers for them. The Captain and Vice Captain for that day have
+   their points multiplied; points in the result already include it. */
+export function scoreDay(squad: Squad, games: NfcGame[], pick?: Pick): { total: number; slots: SlotScore[] } {
+  const band = inTeam(pick, squad)
   const slots = SLOTS.filter(s => squad[s.slot]).map(s => {
     const id = squad[s.slot]
     const lines = games.flatMap(g => g.lines[id] ?? [])
-    return { slot: s.slot, playerId: id, points: lines.reduce((n, l) => n + gamePoints(l), 0), games: lines.length }
+    const times = multiplier(id, band)
+    return { slot: s.slot, playerId: id, points: Math.round(lines.reduce((n, l) => n + gamePoints(l), 0) * times), games: lines.length, times }
   })
   return { total: slots.reduce((t, r) => t + r.points, 0), slots }
 }
@@ -52,13 +56,13 @@ export const lineupFor = <T extends { day: number }>(lineups: T[], day: number):
 export type Standing = { user_id: string; total: number; days: number[]; best: number; stars: number; rank: number }
 
 /* Overall ladder. A tie goes to the higher single day, then to fewer stars. */
-export function standings(lineups: Lineup[], games: NfcGame[]): Standing[] {
+export function standings(lineups: Lineup[], games: NfcGame[], captains: Map<string, Picks>): Standing[] {
   const byUser = new Map<string, Lineup[]>()
   for (const l of lineups) byUser.set(l.user_id, [...(byUser.get(l.user_id) ?? []), l])
   const rows = [...byUser].map(([user_id, own]) => {
     const days = [1, 2, 3, 4].map(d => {
       const l = lineupFor(own, d)
-      return l ? scoreDay(l.squad, games.filter(g => g.day === d)).total : 0
+      return l ? scoreDay(l.squad, games.filter(g => g.day === d), captains.get(user_id)?.[d]).total : 0
     })
     return { user_id, days, total: days.reduce((a, b) => a + b, 0), best: Math.max(...days), stars: lineupFor(own, 4)!.stars, rank: 0 }
   })

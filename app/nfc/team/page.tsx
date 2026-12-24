@@ -1,7 +1,9 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
+import { DAYS, inTeam, type Picks } from '@/lib/nfc/captains'
 import { lineupFor } from '@/lib/nfc/scoring'
-import { nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
+import { nfcCaptains, nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { currentWindow, dayName, shutReason } from '@/lib/nfc/window'
+import Captains from './Captains'
 import EnterForm from './EnterForm'
 import MyPoints from './MyPoints'
 import SquadBuilder from './SquadBuilder'
@@ -21,8 +23,8 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
     </section>
   )
 
-  const [manager, marketOpen, days, lineups, saved, games, everyone] = await Promise.all([
-    nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id), nfcDraft(user.id, grade), nfcGames(grade), nfcEveryone(grade),
+  const [manager, marketOpen, days, lineups, saved, games, everyone, captains] = await Promise.all([
+    nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id), nfcDraft(user.id, grade), nfcGames(grade), nfcEveryone(grade), nfcCaptains(grade, user.id),
   ])
   if (!manager) return <EnterForm />
 
@@ -36,6 +38,21 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
   const start = win.open && fresh ? saved.draft : inForce ?? {}
   const shut = !marketOpen && !isAdmin ? 'Team selection is not open yet.'
     : !win.open ? shutReason(win.day) : null
+  // Captain for the Day: each day's own team, and any armband whose player has left it dropped
+  const names = new Map(everyone.map(p => [p.id, p.name]))
+  const stored = captains.get(user.id) ?? {}
+  const picks: Picks = {}
+  const rows = DAYS.flatMap(day => {
+    const squad = lineupFor(lineups, day)?.squad
+    if (!squad) return []
+    picks[day] = inTeam(stored[day], squad)
+    const lock = days.find(d => d.day === day)!.lock_at
+    return [{
+      day, locked: win.day > day,
+      closes: new Date(lock).toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland', weekday: 'short', hour: 'numeric', minute: '2-digit' }),
+      players: Object.values(squad).map(id => ({ id, name: names.get(id) ?? 'Player' })).sort((a, b) => a.name.localeCompare(b.name)),
+    }]
+  })
   return (
     <>
       <header style={{ padding: '30px 0 14px' }}>
@@ -47,7 +64,8 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
         ? <p className="nfc-panel" style={{ padding: '24px 20px', marginTop: '14px', fontSize: '16px' }}>Team selection opens once the {grade === 'mens' ? "men's" : "women's"} players are named.</p>
         : <SquadBuilder key={`${grade}-${win.day}-${win.open}`} grade={grade} players={players} draft={start} confirmed={inForce} base={base}
             day={win.day} lockAt={win.lockAt} lockDay={win.day <= 4 ? dayName(win.day) : ''} readOnly={!!shut} readOnlyNote={shut ?? ''} />}
-      <MyPoints days={days} lineups={lineups} games={games} everyone={everyone} />
+      {rows.length > 0 && <Captains key={`${grade}-${JSON.stringify([rows, picks])}`} grade={grade} rows={rows} saved={picks} readOnly={!marketOpen && !isAdmin} />}
+      <MyPoints days={days} lineups={lineups} games={games} everyone={everyone} picks={picks} />
     </>
   )
 }

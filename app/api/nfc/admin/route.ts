@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   if (b.action === 'reset') {
     if (NFC_PUBLIC) return bad('Not available once the section is public.', 403)
-    for (const t of ['nfc_games', 'nfc_lineups']) {
+    for (const t of ['nfc_games', 'nfc_captains', 'nfc_lineups']) {
       const { error } = await db.from(t).delete().eq('grade', grade)
       if (error) return bad(`Reset stopped at ${t}: ${error.message}`, 500)
     }

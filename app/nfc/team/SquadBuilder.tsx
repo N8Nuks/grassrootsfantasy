@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import NfcCard, { kitVars } from '@/components/nfc/NfcCard'
 import { kitOf, SLOTS, STAR_CAP, type NfcGrade } from '@/lib/nfc/config'
@@ -23,6 +24,7 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
   grade: NfcGrade; players: NfcPlayer[]; draft: Squad; confirmed: Squad | null
   base: Squad | null; day: number; lockAt: string | null; lockDay: string; readOnly: boolean; readOnlyNote: string
 }) {
+  const router = useRouter()
   const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
   // A player taken off the market since the last save leaves an empty spot
   const [squad, setSquad] = useState<Squad>(() => Object.fromEntries(Object.entries(draft).filter(([, id]) => byId.has(id))))
@@ -63,14 +65,14 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
       setSaving('saving')
       try {
         const r = await fetch('/api/nfc/squad', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grade, squad: s, confirm }) })
-        if (r.ok) { setSaving('saved'); if (confirm) { setConfirmed(s); setNote('') } return }
+        if (r.ok) { setSaving('saved'); if (confirm) { setConfirmed(s); setNote(''); router.refresh() } return }
         setNote((await r.json().catch(() => null))?.error ?? 'Your squad did not save. Try again.')
       } catch { setNote('No connection. Your last change is not saved yet.') }
       setSaving('error')
     })
     queue.current = run
     return run
-  }, [grade])
+  }, [grade, router])
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
@@ -265,7 +267,7 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
             {isConfirmed ? 'Team confirmed' : empty.length ? `${empty.length} ${empty.length === 1 ? 'spot' : 'spots'} to fill` : 'Confirm team'}
           </button>
           <p style={{ fontSize: '14px', lineHeight: 1.5, marginTop: '11px', color: '#dfe7f8' }}>
-            {isConfirmed ? `This team plays on ${lockDay}. All 16 score. You can change it until first pitch at ${closes}.`
+            {isConfirmed ? `This team plays on ${lockDay}. All 16 score. You can change it until first pitch at ${closes}. Now choose your Captain for the Day below.`
               : empty.length ? `Still empty: ${empty.map(s => s.label).join(', ')}.`
               : 'All 16 spots are filled.'}
             {confirmed && !isConfirmed && ' Your last confirmed team plays unless you confirm these changes.'}

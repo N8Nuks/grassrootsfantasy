@@ -1,4 +1,5 @@
 import { BATTING, MIN_MANAGERS_TO_RANK, PITCHING, STAR_CAP } from '@/lib/nfc/config'
+import { CAPTAIN, VICE } from '@/lib/nfc/captains'
 import { nfcGate } from '@/lib/nfc/server'
 
 const P = ({ children }: { children: React.ReactNode }) => <p style={{ fontSize: '16px', lineHeight: 1.65, color: '#dfe7f8', maxWidth: '68ch', marginTop: '10px' }}>{children}</p>
@@ -32,6 +33,13 @@ export default async function NfcRules() {
           <Points caption="Batting and running" rows={BATTING} />
           <Points caption="Pitching" rows={PITCHING} />
         </div>
+      </Box>
+
+      <Box title="Captain for the Day">
+        <P>Choose a Captain and a Vice Captain for each day. Your Captain scores {CAPTAIN}× everything they make that day, and your Vice Captain {VICE}×.</P>
+        <P>Each player can wear an armband once in the tournament, as Captain or Vice Captain. Pick your days.</P>
+        <P>You can choose or change them up to first pitch that day, Sunday included. You can also set all four days ahead.</P>
+        <P>If you transfer a player out, any armband they had for a later day goes with them. If your Captain doesn&apos;t play that day, nobody takes the {CAPTAIN}×.</P>
       </Box>
 
       <Box title="Transfers">
