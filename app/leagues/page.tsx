@@ -81,6 +81,8 @@ export default async function Leagues() {
               <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#FFD84A', lineHeight: '1.6' }}>
                 {NFC_PUBLIC ? <>18–21 Feb 2027 · Men&apos;s &amp; Women&apos;s</> : 'Hidden · Only admins see this'}
               </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/nfc/snz-logo.webp" alt="Softball New Zealand, Poiuka Aotearoa" width={840} height={313} style={{ width: '170px', height: 'auto' }} />
               <h2 className="text-3xl sm:text-4xl font-black text-[#F5F1E8] leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
                 SNZ NFC
               </h2>

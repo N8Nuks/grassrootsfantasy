@@ -1,5 +1,6 @@
+import type { CSSProperties } from 'react'
 import NfcCard from '@/components/nfc/NfcCard'
-import { KITS, TOURNAMENT_START } from '@/lib/nfc/config'
+import { KITS, LOGOS, TOURNAMENT_START } from '@/lib/nfc/config'
 import { nfcGate, nfcDraft, nfcPlayers } from '@/lib/nfc/server'
 
 const STEPS = [
@@ -21,7 +22,9 @@ export default async function NfcHome() {
 
   return (
     <>
-      <header style={{ textAlign: 'center', padding: '44px 0 26px' }}>
+      <header style={{ textAlign: 'center', padding: '34px 0 26px' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/nfc/snz-logo.webp" alt="Softball New Zealand, Poiuka Aotearoa" width={840} height={313} style={{ width: '190px', height: 'auto', display: 'block', margin: '0 auto 26px' }} />
         <p className="nfc-narrow" style={{ fontSize: '21px', color: 'var(--nfc-gold)', marginBottom: '12px' }}>National Fastpitch Championship</p>
         <h1>Four days.<br />One squad.</h1>
         <p style={{ fontSize: '17px', lineHeight: 1.6, maxWidth: '46ch', margin: '20px auto 24px', color: '#dfe7f8' }}>
@@ -75,7 +78,12 @@ export default async function NfcHome() {
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(148px, 1fr))', gap: '8px' }}>
           {Object.entries(KITS).map(([code, k]) => (
-            <span key={code} className="nfc-narrow" style={{ fontSize: '20px', padding: '15px 12px', borderRadius: '10px', background: `linear-gradient(135deg, ${k.light}, ${k.base} 50%, ${k.deep})`, borderBottom: `4px solid ${k.trim}` }}>{k.name}</span>
+            <span key={code} className="nfc-narrow" style={{ position: 'relative', overflow: 'hidden', fontSize: '20px', padding: '15px 12px', borderRadius: '10px', background: `linear-gradient(135deg, ${k.light}, ${k.base} 50%, ${k.deep})`, borderBottom: `4px solid ${k.trim}` }}>
+              <span className="nfc-tap" style={{ '--pat': k.pattern, '--tap': '520px', opacity: 0.22 } as CSSProperties} aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={LOGOS[k.name]?.src} alt="" style={{ position: 'relative', height: '58px', width: '78px', objectFit: 'contain', objectPosition: 'left center', display: 'block', marginBottom: '10px' }} />
+              <span style={{ position: 'relative' }}>{k.name}</span>
+            </span>
           ))}
         </div>
       </section>

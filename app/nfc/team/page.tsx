@@ -4,6 +4,7 @@ import { lineupFor } from '@/lib/nfc/scoring'
 import { nfcCaptains, nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { currentWindow, dayName, shutReason } from '@/lib/nfc/window'
 import Captains from './Captains'
+import AvatarPicker from './AvatarPicker'
 import EnterForm from './EnterForm'
 import MyPoints from './MyPoints'
 import SquadBuilder from './SquadBuilder'
@@ -55,9 +56,12 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
   })
   return (
     <>
-      <header style={{ padding: '30px 0 14px' }}>
+      <header style={{ padding: '30px 0 14px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <AvatarPicker association={manager.association} image={manager.avatar_image} frame={manager.avatar_frame} />
+        <div style={{ minWidth: 0 }}>
         <h1 style={{ fontSize: 'clamp(28px, 7.4vw, 54px)', overflowWrap: 'anywhere' }}>{manager.team_name}</h1>
         <p style={{ fontSize: '15px', color: '#dfe7f8', marginTop: '8px' }}>{manager.real_name}, {manager.association}</p>
+        </div>
       </header>
       <GradeTabs grade={grade} path="/nfc/team" />
       {players.length === 0

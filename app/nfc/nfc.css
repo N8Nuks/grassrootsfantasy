@@ -32,9 +32,13 @@
   background: linear-gradient(135deg, #fff 0%, var(--trim) 14%, var(--light) 34%, #fff 50%, var(--trim) 60%, var(--deep) 80%, #fff 100%); box-shadow: 0 18px 40px #000000a0; }
 .nfc-card-in { position: relative; height: 100%; border-radius: calc(var(--w) * .028); overflow: hidden; background: radial-gradient(ellipse 90% 70% at 50% 42%, var(--light), var(--base) 52%, var(--deep)); }
 .nfc-card-in::after { content: ''; position: absolute; inset: 0; background: linear-gradient(125deg, #ffffff38 0%, #ffffff10 32%, transparent 32.4%), linear-gradient(180deg, transparent 52%, #000000a6); pointer-events: none; }
-.nfc-card svg.pat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .3; }
+/* The tapestry file is a white mask, so any colour can show through it. 1680 x 272 repeats without a join, with a V at its left edge. */
+.nfc-tap, .nfc-card .pat { background-color: var(--pat, #fff); -webkit-mask: url('/nfc/tapestry.webp') 50% 0 / var(--tap, 700px) auto repeat; mask: url('/nfc/tapestry.webp') 50% 0 / var(--tap, 700px) auto repeat; }
+.nfc-tap { position: absolute; inset: 0; pointer-events: none; }
+.nfc-card .pat { --tap: calc(var(--w) * 1.9); position: absolute; inset: 0; opacity: .34; -webkit-mask-position-x: calc(var(--w) * -1.424); mask-position-x: calc(var(--w) * -1.424); }
 .nfc-card .pos { position: absolute; z-index: 1; left: .5em; top: .45em; font-size: .1em; line-height: 1; }
-.nfc-card .num { position: absolute; z-index: 1; inset: 11% 0 auto; font-size: .56em; line-height: 1; letter-spacing: -.05em; filter: drop-shadow(0 .03em .05em #000000a0);
+.nfc-card .logo { position: absolute; z-index: 1; right: 4.5%; top: 3.4%; width: 25%; height: 15.5%; object-fit: contain; object-position: right top; filter: drop-shadow(0 .006em .012em #000000a0); }
+.nfc-card .num { position: absolute; z-index: 1; inset: 16.5% 0 auto; font-size: .52em; line-height: 1; letter-spacing: -.05em; filter: drop-shadow(0 .03em .05em #000000a0);
   background: linear-gradient(180deg, #fff 0 48%, #c3ccd8 54%, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .nfc-card .stars { position: absolute; z-index: 1; left: 0; right: 0; top: 58%; font-size: .062em; line-height: 1; letter-spacing: .08em; color: var(--nfc-gold); text-shadow: 0 1px 3px #000; }
 .nfc-card .plate { position: absolute; z-index: 1; left: 7%; right: 7%; bottom: 13%; padding: .28em .3em .3em; font-size: .066em; background: #04060ae0; border: 1px solid var(--trim); clip-path: polygon(6% 0, 100% 0, 100% 70%, 94% 100%, 0 100%, 0 30%); }
@@ -129,7 +133,8 @@
 .nfc-rec .arr { width: 10px; height: 10px; margin-right: 6px; border: solid var(--nfc-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
 .nfc-rec details[open] .arr { transform: rotate(-135deg); }
 @media (min-width: 760px) { .nfc-recs { grid-template-columns: 1fr 1fr; } }
-.nfc-foot { min-height: 0; border-top: 1px solid var(--nfc-line); background: #03060e; }
+.nfc-foot .nfc-tap { opacity: .055; z-index: -1; }
+.nfc-foot { overflow: hidden; min-height: 0; border-top: 1px solid var(--nfc-line); background: #03060e; }
 .nfc-foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; padding: 36px 0 26px; }
 .nfc-foot-cols > div { grid-column: 1 / -1; }
 .nfc-foot nav a { display: flex; align-items: center; min-height: 40px; font-size: 15px; color: #dfe7f8; }

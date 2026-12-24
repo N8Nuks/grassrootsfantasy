@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 export type AvatarFrame = 'gold' | 'crystal' | 'diamond'
 
@@ -32,11 +32,12 @@ const clubSlug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
    card banner, so a club looks the same everywhere. size is the outer
    diameter; the frame ring scales with it. A club with no crest file
    (e.g. Generic) shows the GF mark on a dark field instead. */
-export default function ClubAvatar({ club, image = null, frame = 'gold', size = 44 }: {
+export default function ClubAvatar({ club, image = null, frame = 'gold', size = 44, children }: {
   club: string
   image?: string | null       // a file from lib/avatars — shown instead of the crest when set
   frame?: AvatarFrame | string
   size?: number
+  children?: ReactNode        // shown instead of the crest (the NFC uses this)
 }) {
   const f = FRAMES[(frame as AvatarFrame)] ?? FRAMES.gold
   const pad = Math.max(2, Math.round(size * 0.07))
@@ -52,7 +53,7 @@ export default function ClubAvatar({ club, image = null, frame = 'gold', size = 
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={`/avatars/${image}`} alt="" className="w-full h-full object-cover" />
-        ) : noCrest ? (
+        ) : children ? children : noCrest ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src="/gf-mark.png" alt="Grassroots Fantasy" style={{ width: '62%', height: '62%', objectFit: 'contain' }} />
         ) : (

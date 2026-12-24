@@ -139,13 +139,13 @@ export async function nfcHeld(grade: NfcGrade): Promise<Record<string, number>> 
   return held
 }
 
-export type NfcManager = { user_id: string; real_name: string; team_name: string; association: string }
+export type NfcManager = { user_id: string; real_name: string; team_name: string; association: string; avatar_image: string | null; avatar_frame: string }
 export const nfcManagers = () => everyRow<NfcManager>('nfc_managers', (from, to) => createAdminClient().from('nfc_managers')
-  .select('user_id, real_name, team_name, association').order('team_name').order('user_id').range(from, to))
+  .select('user_id, real_name, team_name, association, avatar_image, avatar_frame').order('team_name').order('user_id').range(from, to))
 
 export async function nfcManager(userId: string): Promise<NfcManager | null> {
   const { data, error } = await createAdminClient().from('nfc_managers')
-    .select('user_id, real_name, team_name, association').eq('user_id', userId).maybeSingle()
+    .select('user_id, real_name, team_name, association, avatar_image, avatar_frame').eq('user_id', userId).maybeSingle()
   if (error) throw new Error(`nfc_managers: ${error.message}`)
   return data
 }

@@ -57,13 +57,36 @@ export const kitOf = (code: string): Kit => KITS[code] ?? PLAIN
 
 /* Every association a manager can play for — not just the ones at the
    tournament. To be checked against Softball NZ's own list before release. */
-export const NO_ASSOCIATION = 'No association'
 export const ASSOCIATIONS = [
   'Auckland', 'Bay of Islands', 'Canterbury', 'Central Otago', 'Counties Manukau', 'Eastern Southland',
   'Franklin', "Hawke's Bay", 'Hutt Valley', 'Manawatū', 'Marlborough', 'Mid Canterbury', 'Nelson',
   'North Harbour', 'Otago', 'South Canterbury', 'Southland', 'Tairāwhiti', 'Waikato', 'Wellington',
-  'Western Bay of Plenty', 'Whanganui', NO_ASSOCIATION,
+  'Western Bay of Plenty', 'Whanganui',
+  'Softball NZ',   // for anyone without an association, like Generic in the NFSPL
 ]
+/* Association logos (supplied by Nate, 24 Dec 2026), cut out so they sit on any
+   colour. disc is what goes behind one on a round icon. */
+export const LOGOS: Record<string, { src: string; disc: string; fill?: number }> = {
+  Auckland: { src: '/nfc/logos/auckland.webp', disc: '#fff', fill: 90 },
+  'North Harbour': { src: '/nfc/logos/north-harbour.webp', disc: '#fff', fill: 76 },
+  "Hawke's Bay": { src: '/nfc/logos/hawkes-bay.webp', disc: '#050505', fill: 78 },
+  'Hutt Valley': { src: '/nfc/logos/hutt-valley.webp', disc: '#067034', fill: 78 },
+  Wellington: { src: '/nfc/logos/wellington.webp', disc: '#f8c94e', fill: 100 },
+  Canterbury: { src: '/nfc/logos/canterbury.webp', disc: '#080808', fill: 84 },
+  'Southern Pride': { src: '/nfc/logos/southern-pride.webp', disc: '#fff', fill: 76 },
+  'Counties Manukau': { src: '/nfc/logos/counties-manukau.webp', disc: '#fff', fill: 80 },
+  Waikato: { src: '/nfc/logos/waikato.webp', disc: '#fff', fill: 80 },
+  'Softball NZ': { src: '/nfc/snz-mark.webp', disc: '#000', fill: 78 },
+}
+
+/* The letters on a manager's icon where there is no logo, until they choose a figure */
+const LETTERS: Record<string, string> = {
+  Auckland: 'AKL', 'Bay of Islands': 'BOI', Canterbury: 'CAN', 'Central Otago': 'COT', 'Counties Manukau': 'CMK', 'Eastern Southland': 'EST',
+  Franklin: 'FRK', "Hawke's Bay": 'HBY', 'Hutt Valley': 'HUT', 'Manawatū': 'MAN', Marlborough: 'MRL', 'Mid Canterbury': 'MCB', Nelson: 'NEL',
+  'North Harbour': 'NHB', Otago: 'OTA', 'South Canterbury': 'SCB', Southland: 'SLD', 'Tairāwhiti': 'TAI', Waikato: 'WAI', Wellington: 'WGN',
+  'Western Bay of Plenty': 'WBP', Whanganui: 'WNG', 'Softball NZ': 'SNZ',
+}
+export const lettersOf = (association: string) => LETTERS[association] ?? 'NFC'
 export const MIN_MANAGERS_TO_RANK = 3
 
 export const BATTING: [string, string][] = [

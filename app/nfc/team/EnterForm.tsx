@@ -83,7 +83,7 @@ export default function EnterForm({ account = false, preview = false }: { accoun
             <option value="" disabled>Choose one</option>
             {ASSOCIATIONS.map(a => <option key={a}>{a}</option>)}
           </select>
-          <p style={help}>It doesn&apos;t have to be at the tournament.</p>
+          <p style={help}>It doesn&apos;t have to be at the tournament. Don&apos;t have one? Choose Softball NZ.</p>
         </div>
         {error && <p role="alert" style={{ color: '#ffb3b3', fontWeight: 700, fontSize: '15px', lineHeight: 1.5 }}>{error}</p>}
         {known && <p role="alert" style={{ color: '#ffb3b3', fontWeight: 700, fontSize: '15px', lineHeight: 1.5 }}>

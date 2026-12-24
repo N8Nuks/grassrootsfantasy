@@ -6,9 +6,12 @@ export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
   ]
   return (
     <footer className="nfc nfc-foot">
+      <span className="nfc-tap" aria-hidden="true" />
       <div className="nfc-wrap">
         <div className="nfc-foot-cols">
           <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/nfc/snz-logo.webp" alt="Softball New Zealand, Poiuka Aotearoa" width={840} height={313} style={{ width: '170px', height: 'auto', display: 'block', marginBottom: '20px' }} />
             <p className="nfc-wide" style={{ fontSize: '19px' }}>SNZ NFC 2027</p>
             <p style={{ marginTop: '10px', fontSize: '14px', lineHeight: 1.6, color: 'var(--nfc-dim)' }}>18 to 21 February 2027<br />Rosedale Park, North Harbour</p>
           </div>

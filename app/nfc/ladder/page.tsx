@@ -1,5 +1,6 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
-import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC, NO_ASSOCIATION } from '@/lib/nfc/config'
+import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC } from '@/lib/nfc/config'
+import NfcAvatar from '@/components/nfc/NfcAvatar'
 import { showPoints, standings } from '@/lib/nfc/scoring'
 import { nfcDays, nfcGames, nfcCaptains, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
 import { dayName } from '@/lib/nfc/window'
@@ -28,7 +29,7 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
   const groups = new Map<string, typeof table>()
   for (const r of table) {
     const a = managers.get(r.user_id)!.association
-    if (a !== NO_ASSOCIATION) groups.set(a, [...(groups.get(a) ?? []), r])
+    groups.set(a, [...(groups.get(a) ?? []), r])
   }
   const assocs = [...groups].map(([name, rows]) => ({
     name, managers: rows.length, ranked: rows.length >= MIN_MANAGERS_TO_RANK,
@@ -75,9 +76,14 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
                 <tr key={r.user_id} style={r.user_id === user?.id ? { background: '#ffd84a1f' } : undefined}>
                   {started.length > 0 && <td>{r.rank}</td>}
                   <td>
-                    <b>{m.team_name}</b>
+                    <div style={{ display: 'flex', gap: '11px' }}>
+                    <NfcAvatar association={m.association} image={m.avatar_image} frame={m.avatar_frame} size={40} />
+                    <div style={{ minWidth: 0 }}>
+                    <b style={{ overflowWrap: 'anywhere' }}>{m.team_name}</b>
                     <span style={{ ...dim, display: 'block' }}>{m.real_name}{started.length > 0 ? `, ${m.association}` : ''}{staff.has(r.user_id) ? ' (staff)' : ''}</span>
                     {started.length > 1 && <span style={{ ...dim, display: 'block' }}>{started.map(d => `${dayName(d.day).slice(0, 3)} ${showPoints(r.days[d.day - 1])}`).join(', ')}</span>}
+                    </div>
+                    </div>
                   </td>
                   <td>{started.length ? showPoints(r.total) : m.association}</td>
                 </tr>
@@ -97,10 +103,15 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
               <tr key={a.name}>
                 <td>{a.ranked && started.length ? assocs.filter(x => x.ranked && x.top > a.top).length + 1 : '–'}</td>
                 <td>
+                  <div style={{ display: 'flex', gap: '11px' }}>
+                  <NfcAvatar association={a.name} image={null} frame="gold" size={40} />
+                  <div>
                   <b>{a.name}</b>
                   <span style={{ ...dim, display: 'block' }}>
                     {a.ranked ? `${a.managers} managers${started.length ? `, average ${showPoints(a.average)}` : ''}` : `Needs ${MIN_MANAGERS_TO_RANK - a.managers} more to rank`}
                   </span>
+                  </div>
+                  </div>
                 </td>
                 <td>{started.length ? showPoints(a.top) : a.managers}</td>
               </tr>
