@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react'
+import Link from 'next/link'
 import NfcCard from '@/components/nfc/NfcCard'
 import Sponsors from '@/components/nfc/Sponsors'
 import { KITS, LOGOS, TOURNAMENT_START } from '@/lib/nfc/config'
-import { nfcGate, nfcDraft, nfcPlayers } from '@/lib/nfc/server'
+import { early, nfcDraft, nfcEveryone, nfcGate, nfcPlayers } from '@/lib/nfc/server'
 import { PRIZES } from '@/lib/nfc/sponsors'
 
 const STEPS = [
@@ -13,6 +14,7 @@ const STEPS = [
 ]
 
 export default async function NfcHome() {
+  early(nfcEveryone('mens'))   // nfcPlayers picks this up
   const { user, isAdmin } = await nfcGate()
   const [mens, squad] = await Promise.all([nfcPlayers('mens', isAdmin), user ? nfcDraft(user.id, 'mens') : null])
   // One card each from five associations, highest stars first
@@ -33,8 +35,8 @@ export default async function NfcHome() {
           Pick your team from the best players in the country. 18 to 21 February 2027, Rosedale Park, North Harbour.
         </p>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a className="nfc-btn" href={user ? '/nfc/team' : '/nfc/join'}>{squad ? 'Go to my squad' : 'Pick your squad'}</a>
-          <a className="nfc-btn nfc-btn-quiet" href="/nfc/players">See the players</a>
+          <Link prefetch={false} className="nfc-btn" href={user ? '/nfc/team' : '/nfc/join'}>{squad ? 'Go to my squad' : 'Pick your squad'}</Link>
+          <Link prefetch={false} className="nfc-btn nfc-btn-quiet" href="/nfc/players">See the players</Link>
         </div>
         {days > 0 && <p className="nfc-narrow" style={{ fontSize: '20px', marginTop: '22px' }}>{days} {days === 1 ? 'day' : 'days'} to go</p>}
       </header>
@@ -62,7 +64,7 @@ export default async function NfcHome() {
             </li>
           ))}
         </ol>
-        <p style={{ marginTop: '20px' }}><a href="/nfc/rules" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>Read the full rules</a></p>
+        <p style={{ marginTop: '20px' }}><Link prefetch={false} href="/nfc/rules" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>Read the full rules</Link></p>
       </section>
 
       <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px' }}>
@@ -83,9 +85,9 @@ export default async function NfcHome() {
       <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px' }}>
         <h2 style={{ marginBottom: '10px' }}>NFC records</h2>
         <p style={{ fontSize: '16px', lineHeight: 1.6, color: '#dfe7f8', maxWidth: '62ch', marginBottom: '18px' }}>
-          The top 10 in hits, home runs, strikeouts and more, for whole careers and for a single championship.
+          Every champion since 2001/02 and the players with the most titles. Plus the top 10 in hits, home runs, strikeouts and more.
         </p>
-        <a className="nfc-btn nfc-btn-quiet" href="/nfc/records">See the records</a>
+        <Link prefetch={false} className="nfc-btn nfc-btn-quiet" href="/nfc/records">See the records</Link>
       </section>
 
       <section className="nfc-panel" style={{ padding: '26px 22px' }}>

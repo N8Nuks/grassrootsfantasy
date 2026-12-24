@@ -34,6 +34,13 @@ export const nfcIsOwner = cache(async (): Promise<boolean> => {
   return !!data?.owner_id && data.owner_id === user.id
 })
 
+/* Starts a read before the access check has finished, so the two don't wait in
+   line. Await it after nfcGate: nothing is shown until that has passed. */
+export function early<T>(read: Promise<T>): Promise<T> {
+  read.catch(() => {})   // reported where it is awaited; here it only keeps a refused visitor's read quiet
+  return read
+}
+
 /* Every NFC page starts with this, so none can render without the check even
    if the proxy or the layout is changed later. */
 export async function nfcGate() {
@@ -109,14 +116,17 @@ export async function nfcCaptains(grade: NfcGrade, userId?: string): Promise<Map
    short, so anything that grows with the number of managers is read in pages. */
 const PAGE = 1000
 async function everyRow<T>(what: string, page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
-  const all: T[] = []
-  for (let from = 0; ; from += PAGE) {
+  const read = async (from: number) => {
     const { data, error } = await page(from, from + PAGE - 1)
     if (error) throw new Error(`${what}: ${error.message}`)
-    const rows = (data ?? []) as T[]
-    all.push(...rows)
-    if (rows.length < PAGE) return all
+    return (data ?? []) as T[]
   }
+  const all = await read(0)
+  // More than one page: the rest come four at a time
+  for (let from = PAGE; all.length === from; from += 4 * PAGE) {
+    for (const rows of await Promise.all([0, 1, 2, 3].map(i => read(from + i * PAGE)))) all.push(...rows)
+  }
+  return all
 }
 
 /* The owner's Players page: everyone, with the flags the public never sees */

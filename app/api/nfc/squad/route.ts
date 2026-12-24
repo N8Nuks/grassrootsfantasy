@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { armbandFirst, armbandsAhead } from '@/lib/nfc/captains'
+import { ladderChanged } from '@/lib/nfc/ladder'
 import { lineupFor } from '@/lib/nfc/scoring'
-import { nfcAccess, nfcCaptains, nfcDays, nfcEveryone, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
+import { early, nfcAccess, nfcCaptains, nfcDays, nfcEveryone, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { squadProblem, starsUsed, type Squad } from '@/lib/nfc/squad'
 import { changeProblem, currentWindow, shutReason } from '@/lib/nfc/window'
 
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
   for (const [slot, id] of Object.entries(raw)) if (typeof id === 'string' && id) squad[slot] = id
   const confirm = body?.confirm === true
 
+  early(nfcEveryone(grade))   // nfcPlayers picks this up
   const [manager, marketOpen, days, lineups, captains] = await Promise.all([nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id), nfcCaptains(grade, user.id)])
   if (!manager) return bad('Enter the NFC first.', 403)
   if (!isAdmin && !marketOpen) return bad('Team selection is not open yet.', 403)
@@ -49,13 +51,14 @@ export async function POST(request: Request) {
 
   const db = createAdminClient()
   const now = new Date().toISOString()
-  if (confirm) {
-    const { error } = await db.from('nfc_lineups').upsert(
+  const [team, draft] = await Promise.all([
+    confirm ? db.from('nfc_lineups').upsert(
       { user_id: user.id, grade, day: win.day, squad, stars: starsUsed(squad, byId), confirmed_at: now },
-      { onConflict: 'user_id,grade,day' })
-    if (error) return bad('Your team did not confirm. Try again.', 500)
-  }
-  const { error } = await db.from('nfc_squads').upsert({ user_id: user.id, grade, draft: squad, updated_at: now }, { onConflict: 'user_id,grade' })
-  if (error && !confirm) return bad('Your squad did not save. Try again.', 500)
-  return NextResponse.json({ ok: true, day: win.day })
+      { onConflict: 'user_id,grade,day' }) : null,
+    db.from('nfc_squads').upsert({ user_id: user.id, grade, draft: squad, updated_at: now }, { onConflict: 'user_id,grade' }),
+  ])
+  if (team?.error) return bad('Your team did not confirm. Try again.', 500)
+  if (confirm) ladderChanged()
+  if (draft.error && !confirm) return bad('Your squad did not save. Try again.', 500)
+  return NextResponse.json({ ok: true, day: win.day, at: now })
 }

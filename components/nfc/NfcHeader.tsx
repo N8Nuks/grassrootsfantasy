@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import NfcNav from './NfcNav'
 import { NFC_PUBLIC } from '@/lib/nfc/config'
 import { createClient } from '@/lib/supabase/client'
@@ -12,11 +13,11 @@ export default function NfcHeader({ loggedIn, admin }: { loggedIn: boolean; admi
   return (
     <>
       <header className="nfc-head">
-        <a href="/nfc" className="nfc-brand" aria-label="Grassroots Fantasy SNZ NFC, home">
+        <Link prefetch={false} href="/nfc" className="nfc-brand" aria-label="Grassroots Fantasy SNZ NFC, home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/gf-mark.png" alt="" />
+          <img src="/nfc/gf-mark.webp" alt="" />
           <span><small>Grassroots Fantasy</small><b className="nfc-wide">SNZ NFC</b></span>
-        </a>
+        </Link>
         <div className="nfc-head-nav"><NfcNav admin={admin} /></div>
         <div className="nfc-head-acct">
           {loggedIn

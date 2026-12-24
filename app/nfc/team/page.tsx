@@ -2,7 +2,7 @@ import GradeTabs from '@/components/nfc/GradeTabs'
 import { armbandsAhead, DAYS, inTeam, type Picks } from '@/lib/nfc/captains'
 import { SLOTS } from '@/lib/nfc/config'
 import { lineupFor } from '@/lib/nfc/scoring'
-import { nfcCaptains, nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
+import { early, nfcCaptains, nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { currentWindow, dayName, shutReason } from '@/lib/nfc/window'
 import Captains from './Captains'
 import AvatarPicker from './AvatarPicker'
@@ -12,6 +12,8 @@ import SquadBuilder from './SquadBuilder'
 
 export default async function NfcTeam({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
   const grade = (await searchParams).grade === 'womens' ? 'womens' : 'mens'
+  // The reads that are the same for everyone don't need to wait for the login check
+  const shared = early(Promise.all([nfcMarketOpen(), nfcDays(grade), nfcGames(grade), nfcEveryone(grade)]))
   const { user, isAdmin } = await nfcGate()
 
   if (!user) return (
@@ -25,8 +27,8 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
     </section>
   )
 
-  const [manager, marketOpen, days, lineups, saved, games, everyone, captains] = await Promise.all([
-    nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id), nfcDraft(user.id, grade), nfcGames(grade), nfcEveryone(grade), nfcCaptains(grade, user.id),
+  const [[marketOpen, days, games, everyone], manager, lineups, saved, captains] = await Promise.all([
+    shared, nfcManager(user.id), nfcLineups(grade, user.id), nfcDraft(user.id, grade), nfcCaptains(grade, user.id),
   ])
   if (!manager) return <EnterForm />
 
@@ -67,7 +69,7 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
       <GradeTabs grade={grade} path="/nfc/team" />
       {players.length < SLOTS.length && !inForce   // too few to fill a team yet
         ? <p className="nfc-panel" style={{ padding: '24px 20px', marginTop: '14px', fontSize: '16px' }}>Team selection opens once more {grade === 'mens' ? "men's" : "women's"} teams are named.</p>
-        : <SquadBuilder key={`${grade}-${win.day}-${win.open}`} grade={grade} players={players} draft={start} confirmed={inForce} base={base} armbands={armbandsAhead(picks, inForce, win.day)}
+        : <SquadBuilder key={`${grade}-${win.day}-${win.open}`} grade={grade} players={players} draft={start} savedAt={fresh ? saved.updated_at : null} confirmed={inForce} base={base} armbands={armbandsAhead(picks, inForce, win.day)}
             day={win.day} lockAt={win.lockAt} lockDay={win.day <= 4 ? dayName(win.day) : ''} readOnly={!!shut} readOnlyNote={shut ?? ''} />}
       {rows.length > 0 && <Captains key={`${grade}-${JSON.stringify(rows)}`} grade={grade} rows={rows} saved={picks} readOnly={!marketOpen && !isAdmin} />}
       <MyPoints days={days} lineups={lineups} games={games} everyone={everyone} picks={picks} />

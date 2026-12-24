@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ladderChanged } from '@/lib/nfc/ladder'
 import { DAYS, inTeam, pickProblem, type Picks } from '@/lib/nfc/captains'
 import { lineupFor } from '@/lib/nfc/scoring'
 import { nfcAccess, nfcCaptains, nfcDays, nfcEveryone, nfcLineups, nfcManager, nfcMarketOpen } from '@/lib/nfc/server'
@@ -48,5 +49,6 @@ export async function POST(request: Request) {
 
   const { error } = await createAdminClient().from('nfc_captains').upsert(
     { user_id: user.id, grade, picks: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id,grade' })
+  if (!error) ladderChanged()
   return error ? bad('Your armbands did not save. Try again.', 500) : NextResponse.json({ ok: true })
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ladderChanged } from '@/lib/nfc/ladder'
 import { NFC_PUBLIC, type NfcGrade } from '@/lib/nfc/config'
 import { parseGame } from '@/lib/nfc/parse'
 import { gamePoints } from '@/lib/nfc/scoring'
@@ -11,6 +12,12 @@ const FIRST_PITCH = ['2027-02-18T09:00:00+13:00', '2027-02-19T09:00:00+13:00', '
 
 /* Running the tournament: the owner's account only, before and after release */
 export async function POST(request: Request) {
+  const done = await act(request)
+  ladderChanged()   // even after an error, in case part of it was saved
+  return done
+}
+
+async function act(request: Request) {
   if (!(await nfcIsOwner())) return bad('Not found', 404)
   const b = await request.json().catch(() => null) as Record<string, unknown> | null
   const grade = b?.grade as NfcGrade

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ladderChanged } from '@/lib/nfc/ladder'
 import { NFC_AVATARS, NFC_FRAMES } from '@/lib/nfc/avatars'
 import { nfcAccess, nfcManager } from '@/lib/nfc/server'
 
@@ -16,5 +17,6 @@ export async function POST(request: Request) {
   if (image !== null && (typeof image !== 'string' || !NFC_AVATARS.includes(image))) return bad('Choose an icon from the list.')
   if (!(await nfcManager(user.id))) return bad('Enter the NFC first.', 403)
   const { error } = await createAdminClient().from('nfc_managers').update({ avatar_image: image, avatar_frame: frame }).eq('user_id', user.id)
+  if (!error) ladderChanged()
   return error ? bad('That did not save. Try again.', 500) : NextResponse.json({ ok: true })
 }

@@ -17,16 +17,22 @@ const SPOTS: Record<string, [number, number]> = {
   OF2: [50, 11], OF1: [17, 20], OF3: [83, 20], IF2: [32, 38], IF3: [68, 38], IF1: [13, 56], IF4: [87, 56],
   P1: [38, 57], P2: [62, 57], C: [50, 87], DP: [83, 87],
 }
+/* The last squad saved in this visit. Going back to this page shows it as it was
+   first loaded, so a newer save has to win. */
+const latest = new Map<string, { squad: Squad; at: string }>()
+
 const BENCH = SLOTS.filter(s => !s.live)
 const last = (p: NfcPlayer) => splitName(p.name).last || p.name
 const same = (a: Squad, b: Squad | null) => !!b && SLOTS.every(s => (a[s.slot] ?? '') === (b[s.slot] ?? ''))
 
-export default function SquadBuilder({ grade, players, draft, confirmed: initialConfirmed, base, armbands, day, lockAt, lockDay, readOnly, readOnlyNote }: {
-  grade: NfcGrade; players: NfcPlayer[]; draft: Squad; confirmed: Squad | null
+export default function SquadBuilder({ grade, players, draft: loaded, savedAt, confirmed: initialConfirmed, base, armbands, day, lockAt, lockDay, readOnly, readOnlyNote }: {
+  grade: NfcGrade; players: NfcPlayer[]; draft: Squad; savedAt: string | null; confirmed: Squad | null
   base: Squad | null; armbands: Record<string, string>; day: number; lockAt: string | null; lockDay: string; readOnly: boolean; readOnlyNote: string
 }) {
   const router = useRouter()
   const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
+  const visit = `${grade}-${day}`
+  const [draft] = useState(() => { const l = latest.get(visit); return l && (!savedAt || Date.parse(l.at) > Date.parse(savedAt)) ? l.squad : loaded })
   // A player taken off the market since the last save leaves an empty spot
   const [squad, setSquad] = useState<Squad>(() => Object.fromEntries(Object.entries(draft).filter(([, id]) => byId.has(id))))
   const [confirmed, setConfirmed] = useState(initialConfirmed)
@@ -36,7 +42,9 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
   const [assoc, setAssoc] = useState('')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null)
+  const [ghost, setGhost] = useState<string | null>(null)   // the player being dragged
+  const at = useRef({ x: 0, y: 0 })
+  const ghostEl = useRef<HTMLDivElement | null>(null)
 
   // Two players can share a surname (Enoka, Evans, Wildbore): add the initial
   const shared = useMemo(() => {
@@ -69,24 +77,32 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
       setSaving('saving')
       try {
         const r = await fetch('/api/nfc/squad', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grade, squad: s, confirm }) })
-        if (r.ok) { setSaving('saved'); if (confirm) { setConfirmed(s); setNote(''); router.refresh() } return }
+        if (r.ok) {
+          latest.set(visit, { squad: s, at: (await r.json()).at })
+          setSaving('saved'); if (confirm) { setConfirmed(s); setNote(''); router.refresh() }
+          return
+        }
         setNote((await r.json().catch(() => null))?.error ?? 'Your squad did not save. Try again.')
       } catch { setNote('No connection. Your last change is not saved yet.') }
       setSaving('error')
     })
     queue.current = run
     return run
-  }, [grade, router])
+  }, [grade, router, visit])
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  const unsaved = useRef<Squad | null>(null)
+  // Leaving the page before the last change has gone sends it now
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); if (unsaved.current) save(unsaved.current, false) }, [save])
   function change(next: Squad) {
     setSquad(next)
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => save(next, false), 700)
+    unsaved.current = next
+    timer.current = setTimeout(() => { unsaved.current = null; save(next, false) }, 700)
   }
   function confirmTeam() {
     if (timer.current) clearTimeout(timer.current)
+    unsaved.current = null
     save(squad, true)
   }
 
@@ -141,8 +157,10 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
     let moved = false
     justDragged.current = false
     const move = (ev: PointerEvent) => {
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) moved = true
-      if (moved) setGhost({ id: p.id, x: ev.clientX, y: ev.clientY })
+      // The label follows the finger directly; only picking it up redraws the page
+      at.current = { x: ev.clientX, y: ev.clientY }
+      if (ghostEl.current) { ghostEl.current.style.left = `${ev.clientX}px`; ghostEl.current.style.top = `${ev.clientY}px` }
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { moved = true; setGhost(p.id) }
     }
     const stop = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', stop)
@@ -169,7 +187,7 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
     .filter(p => (!assoc || p.association === assoc) && p.name.toLowerCase().includes(q.trim().toLowerCase()) && (!sel || eligible(sel, p.positions)))
     .map(p => ({ p, ok: !sel || !blocked(p, sel) }))
     .sort((a, b) => Number(b.ok) - Number(a.ok))
-  const dragged = ghost ? byId.get(ghost.id) : null
+  const dragged = ghost ? byId.get(ghost) : null
 
   function spot(slot: string, label: string, at?: [number, number]) {
     const p = squad[slot] ? byId.get(squad[slot]) : undefined
@@ -304,7 +322,7 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
           </div>
         </div>
       )}
-      {ghost && dragged && <div className="nfc-ghost" style={{ left: ghost.x, top: ghost.y }}>{tag(dragged)} ★{dragged.stars}</div>}
+      {ghost && dragged && <div className="nfc-ghost" ref={el => { ghostEl.current = el; if (el) { el.style.left = `${at.current.x}px`; el.style.top = `${at.current.y}px` } }}>{tag(dragged)} ★{dragged.stars}</div>}
     </div>
   )
 }

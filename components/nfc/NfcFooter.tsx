@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Sponsors from './Sponsors'
 
 export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
@@ -21,7 +22,7 @@ export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
           {cols.map(([title, links]) => (
             <nav key={title} aria-label={title}>
               <p className="nfc-narrow" style={{ fontSize: '17px', color: 'var(--nfc-gold)', marginBottom: '4px' }}>{title}</p>
-              {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+              {links.map(([label, href]) => href.startsWith('/nfc') ? <Link key={href} prefetch={false} href={href}>{label}</Link> : <a key={href} href={href}>{label}</a>)}
             </nav>
           ))}
         </div>

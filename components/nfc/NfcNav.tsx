@@ -1,5 +1,6 @@
 'use client'
 import { usePathname } from 'next/navigation'
+import NavLink from './NavLink'
 
 const LINKS = [
   { label: 'Home', href: '/nfc' },
@@ -14,7 +15,7 @@ export default function NfcNav({ admin }: { admin: boolean }) {
   const path = usePathname()
   return (
     <nav className="nfc-nav" aria-label="NFC section">
-      {(admin ? [...LINKS, { label: 'Admin', href: '/nfc/admin' }] : LINKS).map(l => <a key={l.href} href={l.href} aria-current={path === l.href || (l.href === '/nfc/admin' && path.startsWith('/nfc/admin/')) ? 'page' : undefined}>{l.label}</a>)}
+      {(admin ? [...LINKS, { label: 'Admin', href: '/nfc/admin' }] : LINKS).map(l => <NavLink key={l.href} href={l.href} current={path === l.href || (l.href === '/nfc/admin' && path.startsWith('/nfc/admin/'))}>{l.label}</NavLink>)}
     </nav>
   )
 }
