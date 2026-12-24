@@ -5,8 +5,8 @@ import { normName } from '@/lib/nameMatch'
 import { KITS, MAX_STARS, MIN_STARS, type NfcGrade } from '@/lib/nfc/config'
 import { POSITIONS, type RosterPlayer, type OptOutCheck, type TeamCheck } from '@/lib/nfc/roster'
 
-type Form = { id: string | null; name: string; association: string; team: string; positions: string[]; stars: number; named: boolean; signed_in: boolean; active: boolean }
-const BLANK: Form = { id: null, name: '', association: '', team: '', positions: [], stars: MIN_STARS, named: true, signed_in: true, active: true }
+type Form = { id: string | null; name: string; association: string; team: string; positions: string[]; stars: number; named: boolean; signed_in: boolean; active: boolean; under18: boolean; consent: boolean }
+const BLANK: Form = { id: null, name: '', association: '', team: '', positions: [], stars: MIN_STARS, named: true, signed_in: true, active: true, under18: false, consent: false }
 const STAR_CHOICES = Array.from({ length: MAX_STARS - MIN_STARS + 1 }, (_, i) => MAX_STARS - i)
 const CODES = Object.keys(KITS).sort((a, b) => KITS[a].name.localeCompare(KITS[b].name))
 
@@ -78,7 +78,7 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
         ))}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 22px' }}>
-        {([['named', 'Named for 2027'], ['signed_in', 'Not opted out'], ['active', 'On the market']] as const).map(([k, t]) => (
+        {([['named', 'Named for 2027'], ['signed_in', 'Not opted out'], ['active', 'On the market'], ['under18', 'Under 18'], ['consent', 'Parent has consented']] as const).filter(([k]) => k !== 'consent' || form.under18).map(([k, t]) => (
           <label key={k} style={tick}><input type="checkbox" style={{ width: '22px', height: '22px' }} checked={form[k]} onChange={e => setForm({ ...form, [k]: e.target.checked })} />{t}</label>
         ))}
       </div>
@@ -90,7 +90,8 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
     </form>
   )
 
-  const out = on.filter(p => !p.signed_in).length, seen = on.filter(p => p.signed_in && p.named).length
+  const out = on.filter(p => !p.signed_in).length, seen = on.filter(p => p.signed_in && p.named && (!p.under18 || p.consent)).length
+  const waiting = on.filter(p => p.under18 && !p.consent)
   return (
     <>
       <datalist id="nfc-teams">{teamNames.map(t => <option key={t} value={t} />)}</datalist>
@@ -99,7 +100,7 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
       <section className="nfc-panel" style={box}>
         <h2>Team selection is {marketOpen ? 'open' : 'closed'}</h2>
         <p style={lead}>
-          {marketOpen ? 'Managers can pick their squads, in both grades.' : 'Managers cannot pick squads yet, in either grade. Admins still can, for testing.'} The public will see players who are named for 2027 and haven&apos;t opted out: {seen} of {on.length} here so far.
+          {marketOpen ? 'Managers can pick their squads, in both grades.' : 'Managers cannot pick squads yet, in either grade. Admins still can, for testing.'} The public will see players who are named for 2027 and haven&apos;t opted out, and under-18s only once a parent has consented: {seen} of {on.length} here so far.
         </p>
         <button type="button" className="nfc-btn nfc-btn-quiet" disabled={busy} style={sure ? { borderColor: '#ff8c8c', color: '#ffb3b3' } : undefined}
           onClick={() => (sure ? send({ action: 'market', open: !marketOpen }, `Team selection is ${marketOpen ? 'closed' : 'open'}.`) : setSure(true))}>
@@ -116,7 +117,7 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
         </div>
         <p style={lead}>
           {mode === 'team'
-            ? 'Paste the whole team, one player a line: name, position, stars. For players already here, the name is enough. Anyone on that team now but not on your list comes off the market.'
+            ? 'Paste the whole team, one player a line: name, position, stars. For players already here, the name is enough. Anyone on that team now but not on your list comes off the market. Add U18 to the end of a line for an under-18, or U18 consent if a parent has agreed.'
             : 'Paste the names of players who have opted out, one a line. Their cards come down and nobody can pick them.'}
         </p>
         {mode === 'team' && (
@@ -150,7 +151,8 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
                     r.was.positions.join() !== r.positions.join() && `Was ${r.was.positions.join('/')}`,
                     r.was.stars !== r.stars && `Was ${r.was.stars} stars`,
                   ].filter(Boolean).join('. ')
-                  return <tr key={r.name}><td>{r.name}{changes && <span style={{ display: 'block', fontSize: '14px', color: 'var(--nfc-gold)' }}>{changes}</span>}</td><td>{r.positions.join('/')}</td><td>{r.stars}</td></tr>
+                  const age = r.under18 && (r.consent ? 'Under 18, parent has consented' : 'Under 18, hidden until a parent consents')
+                  return <tr key={r.name}><td>{r.name}{[changes, age].filter(Boolean).map(t => <span key={String(t)} style={{ display: 'block', fontSize: '14px', color: 'var(--nfc-gold)' }}>{t}</span>)}</td><td>{r.positions.join('/')}</td><td>{r.stars}</td></tr>
                 })}</tbody>
               </table>
             )}
@@ -180,6 +182,7 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
       <section className="nfc-panel" style={box}>
         <h2>{on.length} players</h2>
         <p style={lead}>{on.filter(p => p.named).length} named for 2027. {out} opted out.</p>
+        {waiting.length > 0 && <p style={{ ...gold, marginBottom: '14px' }}><b>Under 18 and waiting for a parent&apos;s consent, so hidden:</b> {waiting.map(p => p.name).join(', ')}.</p>}
         <label style={{ ...label, marginBottom: '12px' }}>Find a player or team<input className="nfc-field" type="search" value={find} onChange={e => setFind(e.target.value)} /></label>
         {form && form.id === null ? editor : <button type="button" className="nfc-btn nfc-btn-quiet" onClick={() => { setForm(BLANK); setMsg(null) }}>Add one player</button>}
         {!shown.length && <p style={lead}>{players.length ? 'Nobody matches that.' : 'No players in this grade yet.'}</p>}
@@ -192,7 +195,7 @@ export default function RosterClient({ grade, players, held, marketOpen }: { gra
                   <p style={{ flex: 1, minWidth: 0, fontSize: '16px', fontWeight: 800, lineHeight: 1.35 }}>
                     {p.name}
                     <span style={{ display: 'block', fontSize: '14px', fontWeight: 400, color: 'var(--nfc-dim)' }}>
-                      {p.positions.join('/')}, {p.stars} stars{p.active && !p.named ? ', not named yet' : ''}{held[p.id] ? `, in ${held[p.id]} confirmed` : ''}
+                      {p.positions.join('/')}, {p.stars} stars{p.active && !p.named ? ', not named yet' : ''}{p.under18 ? <span style={p.consent ? undefined : { color: 'var(--nfc-gold)' }}>{p.consent ? ', under 18 with consent' : ', under 18, needs consent'}</span> : ''}{held[p.id] ? `, in ${held[p.id]} confirmed` : ''}
                     </span>
                   </p>
                   <button type="button" className="nfc-btn nfc-btn-quiet" disabled={busy} aria-pressed={!p.signed_in} aria-label={`${p.name} opted out`}

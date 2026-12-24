@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { NfcGrade } from '@/lib/nfc/config'
-import { armbands, CAPTAIN, VICE, type Picks } from '@/lib/nfc/captains'
+import { blocked, CAPTAIN, VICE, type Picks } from '@/lib/nfc/captains'
 import { dayName } from '@/lib/nfc/window'
 
 type Row = { day: number; closes: string; locked: boolean; players: { id: string; name: string }[] }
@@ -13,7 +13,6 @@ export default function Captains({ grade, rows, saved, readOnly }: { grade: NfcG
   const [picks, setPicks] = useState(saved)
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
-  const worn = armbands(picks)
 
   async function choose(day: number, band: 'c' | 'v', id: string) {
     const next = { ...picks, [day]: { ...picks[day], [band]: id || undefined } }
@@ -31,7 +30,7 @@ export default function Captains({ grade, rows, saved, readOnly }: { grade: NfcG
     <section id="captains" className="nfc-panel" style={{ marginTop: '14px', padding: '20px 16px' }}>
       <h2>Captain for the Day</h2>
       <p style={{ fontSize: '15px', lineHeight: 1.55, margin: '10px 0 0', color: '#dfe7f8' }}>
-        Your Captain scores {CAPTAIN}× for that day and your Vice Captain {VICE}×. Each player can wear an armband once in the tournament. Choose any day up to its first pitch.
+        Your Captain scores {CAPTAIN}× for that day and your Vice Captain {VICE}×. In the tournament, each player can be Captain once and Vice Captain once, on different days. Choose any day up to its first pitch.
       </p>
       <p role="status" style={{ minHeight: '24px', marginTop: '8px', fontSize: '15px', fontWeight: 800, color: msg?.bad ? '#ffb3b3' : '#9df0b8' }}>{msg?.text}</p>
       {rows.map(({ day, closes, locked, players }) => (
@@ -50,7 +49,7 @@ export default function Captains({ grade, rows, saved, readOnly }: { grade: NfcG
                     : <select className="nfc-field" style={{ padding: '0 8px' }} aria-label={`${dayName(day)} ${title}`} value={id} disabled={busy} onChange={e => choose(day, band, e.target.value)}>
                         <option value="">Choose</option>
                         {players.map(p => {
-                          const at = p.id === id ? undefined : worn.get(p.id)
+                          const at = p.id === id ? null : blocked(picks, day, band, p.id)
                           return <option key={p.id} value={p.id} disabled={!!at}>{p.name}{at ? ` (${dayName(at.day).slice(0, 3)} ${at.band})` : ''}</option>
                         })}
                       </select>}

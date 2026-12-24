@@ -8,6 +8,7 @@ import { MAX_STARS, MIN_STARS, type Pos } from './config'
 export type RosterPlayer = {
   id: string; name: string; association: string; team: string | null; positions: string[]; stars: number
   named: boolean; signed_in: boolean; active: boolean
+  under18: boolean; consent: boolean
 }
 
 export const POSITIONS: Pos[] = ['P', 'C', 'IF', 'OF']
@@ -17,7 +18,7 @@ const POSITION_WORDS: Record<string, Pos> = {
 export const tidyPositions = (list: string[]) => POSITIONS.filter(p => list.includes(p))
 
 export type TeamRow = {
-  id: string | null; name: string; positions: string[]; stars: number
+  id: string | null; name: string; positions: string[]; stars: number; under18: boolean; consent: boolean
   was: { team: string | null; positions: string[]; stars: number; active: boolean } | null
 }
 export type TeamCheck = { rows: TeamRow[]; leaving: RosterPlayer[]; problems: string[]; notes: string[] }
@@ -28,8 +29,10 @@ const isHeader = (line: string) => /^(player|name|full name|player name)$/i.test
 const where = (p: RosterPlayer) => `${p.name} (${p.team ?? 'no team'}, ${p.stars} stars)`
 
 /* One player a line: name, position, stars. Position and stars can be left out
-   for someone already in the database, which keeps what they have. */
-export function checkTeam(text: string, team: string, everyone: RosterPlayer[], held: Record<string, number>): TeamCheck {
+   for someone already in the database, which keeps what they have. U18 marks an
+   under-18 and "consent" says a parent has agreed; under18 carries what the
+   NFSPL side of GF already knows. */
+export function checkTeam(text: string, team: string, everyone: RosterPlayer[], held: Record<string, number>, under18: Map<string, boolean>): TeamCheck {
   const out: TeamCheck = { rows: [], leaving: [], problems: [], notes: [] }
   const byName = new Map(everyone.map(p => [normName(p.name), p]))
   const seen = new Set<string>()
@@ -42,9 +45,12 @@ export function checkTeam(text: string, team: string, everyone: RosterPlayer[], 
     seen.add(key)
 
     const positions: string[] = [], stars: number[] = [], unread: string[] = []
+    let u18 = false, consent = false
     for (const word of line.split(/[,\t]/).slice(1).join(' ').split(/[\s"/&+★*]+/).filter(Boolean)) {
       const pos = POSITION_WORDS[word.toLowerCase()]
       if (pos) positions.push(pos)
+      else if (/^(u|under)-?18s?$/i.test(word)) u18 = true
+      else if (/^consent(ed)?$/i.test(word)) u18 = consent = true
       else if (/^\d+$/.test(word)) stars.push(Number(word))
       else if (!/^stars?$/i.test(word)) unread.push(word)
     }
@@ -56,6 +62,7 @@ export function checkTeam(text: string, team: string, everyone: RosterPlayer[], 
     const row: TeamRow = {
       id: old?.id ?? null, name: old?.name ?? name,
       positions: positions.length ? tidyPositions(positions) : old?.positions ?? [], stars: stars[0] ?? old?.stars ?? 0,
+      under18: u18 || !!old?.under18 || (!old && under18.has(key)), consent: consent || !!old?.consent || (!old && under18.get(key) === true),
       was: old && { team: old.team, positions: old.positions, stars: old.stars, active: old.active },
     }
     if (!old) {

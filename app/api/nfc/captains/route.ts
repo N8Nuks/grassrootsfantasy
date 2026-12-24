@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { DAYS, inTeam, twice, type Picks } from '@/lib/nfc/captains'
+import { DAYS, inTeam, pickProblem, type Picks } from '@/lib/nfc/captains'
 import { lineupFor } from '@/lib/nfc/scoring'
 import { nfcAccess, nfcCaptains, nfcDays, nfcEveryone, nfcLineups, nfcManager, nfcMarketOpen } from '@/lib/nfc/server'
 import { dayName } from '@/lib/nfc/window'
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     next[day] = ok
   }
   const names = new Map(everyone.map(p => [p.id, p.name]))
-  const problem = twice(next, x => names.get(x) ?? 'That player')
+  const problem = pickProblem(next, x => names.get(x) ?? 'That player')
   if (problem) return bad(problem)
 
   const { error } = await createAdminClient().from('nfc_captains').upsert(

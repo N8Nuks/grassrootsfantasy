@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NFC_PUBLIC, type NfcGrade } from './config'
 import type { Picks } from './captains'
+import { normName } from '@/lib/nameMatch'
 import type { RosterPlayer } from './roster'
 import type { Lineup, NfcGame } from './scoring'
 import type { NfcPlayer, Squad } from './squad'
@@ -43,25 +44,25 @@ export async function nfcGate() {
 
 /* The public sees players named for 2027 who haven't opted out. Admins also see
    those not named yet, so the market can be built and checked first. Nobody
-   can pick a player who has opted out.
+   can pick a player who has opted out, or an under-18 without a parent's consent.
    A player in `keep` (already in this manager's team) stays, so taking someone
    off the market never leaves a hole in a team that is playing. */
 export async function nfcPlayers(grade: NfcGrade, isAdmin: boolean, keep: string[] = []): Promise<NfcPlayer[]> {
   const kept = new Set(keep)
-  return (await nfcEveryone(grade)).filter(p => kept.has(p.id) || (p.active && p.signed_in && (isAdmin || p.named)))
+  return (await nfcEveryone(grade)).filter(p => kept.has(p.id) || (p.active && p.signed_in && (!p.under18 || p.consent) && (isAdmin || p.named)))
     .map(({ id, name, grade, association, team, positions, stars }) => ({ id, name, grade, association, team, positions, stars }))
 }
 
 /* Every player ever loaded, for scoring */
 export const nfcEveryone = cache(async (grade: NfcGrade) => {
   const { data, error } = await createAdminClient().from('nfc_players')
-    .select('id, full_name, grade, association, team, positions, stars, active, signed_in, named_2027')
+    .select('id, full_name, grade, association, team, positions, stars, active, signed_in, named_2027, under_18, consent')
     .eq('grade', grade).order('stars', { ascending: false }).order('full_name')
   if (error) throw new Error(`nfc_players: ${error.message}`)
   return (data ?? []).map(p => ({
     id: p.id as string, name: p.full_name as string, grade: p.grade as NfcGrade, association: p.association as string,
     team: p.team as string | null, positions: (p.positions ?? []) as string[], stars: p.stars as number,
-    active: p.active as boolean, signed_in: p.signed_in as boolean, named: p.named_2027 as boolean,
+    active: p.active as boolean, signed_in: p.signed_in as boolean, named: p.named_2027 as boolean, under18: p.under_18 as boolean, consent: p.consent as boolean,
   }))
 })
 
@@ -121,13 +122,21 @@ async function everyRow<T>(what: string, page: (from: number, to: number) => Pro
 /* The owner's Players page: everyone, with the flags the public never sees */
 export async function nfcRoster(grade: NfcGrade): Promise<RosterPlayer[]> {
   const { data, error } = await createAdminClient().from('nfc_players')
-    .select('id, full_name, association, team, positions, stars, named_2027, signed_in, active')
+    .select('id, full_name, association, team, positions, stars, named_2027, signed_in, active, under_18, consent')
     .eq('grade', grade).order('stars', { ascending: false }).order('full_name')
   if (error) throw new Error(`nfc_players: ${error.message}`)
   return (data ?? []).map(p => ({
     id: p.id, name: p.full_name, association: p.association, team: p.team, positions: p.positions, stars: p.stars,
-    named: p.named_2027, signed_in: p.signed_in, active: p.active,
+    named: p.named_2027, signed_in: p.signed_in, active: p.active, under18: p.under_18, consent: p.consent,
   }))
+}
+
+/* Players the NFSPL side of GF knows are under 18: name -> consent held. Used
+   so nobody has to remember to mark them again here. */
+export async function gfUnder18(grade: NfcGrade): Promise<Map<string, boolean>> {
+  const { data, error } = await createAdminClient().from('players').select('full_name, has_consent').eq('grade', grade).eq('is_under18', true)
+  if (error) throw new Error(`players: ${error.message}`)
+  return new Map((data ?? []).map(p => [normName(p.full_name as string), p.has_consent === true]))
 }
 
 /* How many managers have each player in a confirmed team, on any day */

@@ -18,8 +18,10 @@ const TOP = 50
    If that can't be checked, nothing is shown. */
 export async function nfcRecords(grade: NfcGrade, scope: Scope, side: Side): Promise<RecordList[]> {
   const { data, error } = await createAdminClient().from('players').select('full_name, has_consent').eq('is_under18', true)
+  const nfc = await createAdminClient().from('nfc_players').select('full_name').eq('under_18', true).eq('consent', false)
+  if (nfc.error) throw new Error(`NFC records: ${nfc.error.message}`)
   if (error) throw new Error(`NFC records: ${error.message}`)
-  const hidden = new Set((data ?? []).filter(p => !p.has_consent).map(p => normName(p.full_name as string)))
+  const hidden = new Set([...(data ?? []).filter(p => !p.has_consent), ...nfc.data].map(p => normName(p.full_name as string)))
 
   return (DATA[grade][scope][side] as Raw[]).map(({ rows, ...set }) => {
     const top = rows.filter(r => !hidden.has(normName(r[0]))).slice(0, TOP)

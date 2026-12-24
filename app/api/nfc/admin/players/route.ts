@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
+import { normName } from '@/lib/nameMatch'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { KITS, MAX_STARS, MIN_STARS, type NfcGrade } from '@/lib/nfc/config'
 import { checkOptOuts, checkTeam, fixedProblem, POSITIONS, tidyPositions } from '@/lib/nfc/roster'
-import { nfcHeld, nfcIsOwner, nfcRoster } from '@/lib/nfc/server'
+import { gfUnder18, nfcHeld, nfcIsOwner, nfcRoster } from '@/lib/nfc/server'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 const ok = (more = {}) => NextResponse.json({ ok: true, ...more })
@@ -48,13 +49,13 @@ export async function POST(request: Request) {
   if (other) return bad(`${team} is already a ${KITS[other.association]?.name ?? other.association} team.`)
 
   if (b.action === 'check-team' || b.action === 'save-team') {
-    const check = checkTeam(String(b.list ?? ''), team, everyone, held)
+    const check = checkTeam(String(b.list ?? ''), team, everyone, held, await gfUnder18(grade))
     if (b.action === 'check-team') return ok({ check })
     if (check.problems.length) return bad(check.problems[0])
     // One write for the whole list, so a team is never half saved
     const { error } = await db.from('nfc_players').upsert([
-      ...check.rows.map(r => ({ grade, full_name: r.name, association, team, positions: r.positions, stars: r.stars, named_2027: true, active: true })),
-      ...check.leaving.map(p => ({ grade, full_name: p.name, association: p.association, team: p.team, positions: p.positions, stars: p.stars, named_2027: false, active: false })),
+      ...check.rows.map(r => ({ grade, full_name: r.name, association, team, positions: r.positions, stars: r.stars, named_2027: true, active: true, under_18: r.under18, consent: r.consent })),
+      ...check.leaving.map(p => ({ grade, full_name: p.name, association: p.association, team: p.team, positions: p.positions, stars: p.stars, named_2027: false, active: false, under_18: p.under18, consent: p.consent })),
     ], { onConflict: 'grade,full_name' })
     return error ? bad(error.message, 500) : ok({ saved: check.rows.length })
   }
@@ -66,11 +67,17 @@ export async function POST(request: Request) {
     if (!full_name) return bad('Enter the name.')
     if (!positions.length) return bad(`Choose at least one position: ${POSITIONS.join(', ')}.`)
     if (!Number.isInteger(stars) || stars < MIN_STARS || stars > MAX_STARS) return bad(`Stars must be ${MIN_STARS} to ${MAX_STARS}.`)
-    const values = { full_name, association, team, positions, stars, named_2027: b.named === true, signed_in: b.signed_in !== false, active: b.active !== false }
+    const values = { full_name, association, team, positions, stars, named_2027: b.named === true, signed_in: b.signed_in !== false, active: b.active !== false,
+      under_18: b.under18 === true, consent: b.under18 === true && b.consent === true }
     const old = b.id ? everyone.find(p => p.id === b.id) : null
     if (b.id && !old) return bad('That player is no longer here. Reload the page.')
     const fixed = old && fixedProblem(old, values, held[old.id] ?? 0)
     if (fixed) return bad(fixed)
+    // Someone new here may already be marked under 18 on the NFSPL side
+    if (!old) {
+      const known = (await gfUnder18(grade)).get(normName(full_name))
+      if (known !== undefined) { values.consent = values.consent || known; values.under_18 = true }
+    }
     const { error } = old
       ? await db.from('nfc_players').update(values).eq('id', old.id)
       : await db.from('nfc_players').insert({ grade, ...values })

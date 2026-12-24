@@ -37,7 +37,7 @@ export default async function NfcRules() {
 
       <Box title="Captain for the Day">
         <P>Choose a Captain and a Vice Captain for each day. Your Captain scores {CAPTAIN}× everything they make that day, and your Vice Captain {VICE}×.</P>
-        <P>Each player can wear an armband once in the tournament, as Captain or Vice Captain. Pick your days.</P>
+        <P>In the tournament, each player can be your Captain once and your Vice Captain once, on different days. Pick your days.</P>
         <P>You can choose or change them up to first pitch that day, Sunday included. You can also set all four days ahead.</P>
         <P>If you transfer a player out, any armband they had for a later day goes with them. If your Captain doesn&apos;t play that day, nobody takes the {CAPTAIN}×.</P>
       </Box>
@@ -60,13 +60,6 @@ export default async function NfcRules() {
         <P>Scores are provisional each night and can change if the scorers make a correction. The final result is confirmed on Sunday evening.</P>
         <P>Anyone can play, including players in the tournament. You enter with your real name. Black Diamond Labs staff can&apos;t win.</P>
       </Box>
-
-      <div id="players" style={{ scrollMarginTop: '90px' }}>
-        <Box title="For players">
-          <P>Don&apos;t want a card? You can opt out. Email <a href="mailto:info@grassrootsfantasy.co.nz?subject=Opt%20out%20of%20the%20SNZ%20NFC" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>info@grassrootsfantasy.co.nz</a> and it comes down within 48 hours. You don&apos;t have to give a reason.</P>
-          <P>Every point comes from the official stats. There is no voting. If something on your card is wrong, email us and we&apos;ll fix it.</P>
-        </Box>
-      </div>
     </>
   )
 }

@@ -6,7 +6,7 @@ import { nfcGate, nfcDraft, nfcPlayers } from '@/lib/nfc/server'
 const STEPS = [
   ['Pick 16', '11 on the field and 5 on the bench. All 16 score, in every game they play.'],
   ['Spend 100 stars', 'Every player costs 5 to 10 stars. Take the big names, but leave enough to fill all 16 spots.'],
-  ['Name your captain', 'Your Captain for the Day scores 2× and your Vice Captain 1.5×. Each player can wear an armband once.'],
+  ['Name your captain', 'Your Captain for the Day scores 2× and your Vice Captain 1.5×. Each player can do each job once.'],
   ['Make your moves', 'Bring in up to two new players on Thursday night and one more on Friday night. Then your team is locked.'],
 ]
 
