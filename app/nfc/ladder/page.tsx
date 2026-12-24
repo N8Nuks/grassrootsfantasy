@@ -1,53 +1,110 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC, NO_ASSOCIATION } from '@/lib/nfc/config'
+import { showPoints, standings } from '@/lib/nfc/scoring'
+import { nfcDays, nfcEveryone, nfcGames, nfcGate, nfcLineups, type NfcManager } from '@/lib/nfc/server'
+import { dayName } from '@/lib/nfc/window'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { nfcGate } from '@/lib/nfc/server'
 
-/* Before the first day is scored this lists who is in. Points, daily winners
-   and tie-breaks arrive with the scoring stage. */
+const COUNTED = 3   // an association's top three managers
+
 export default async function NfcLadder({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
   const grade = (await searchParams).grade === 'womens' ? 'womens' : 'mens'
-  await nfcGate()
+  const { user } = await nfcGate()
   const db = createAdminClient()
-  const { data: squads, error } = await db.from('nfc_squads').select('user_id').eq('grade', grade).not('confirmed', 'is', null)
-  if (error) throw new Error(`nfc_squads: ${error.message}`)
-  const ids = (squads ?? []).map(s => s.user_id)
-  const [{ data: managers }, { data: staff }] = ids.length
-    ? await Promise.all([
-        db.from('nfc_managers').select('user_id, real_name, team_name, association').in('user_id', ids).order('team_name'),
-        db.from('profiles').select('id').eq('is_admin', true),
-      ])
-    : [{ data: [] }, { data: [] }]
-  const staffIds = new Set((staff ?? []).map(s => s.id))
-  // Staff can't win: hidden from the public ladder, marked in the preview
-  const teams = (managers ?? []).filter(m => !NFC_PUBLIC || !staffIds.has(m.user_id))
-  const count = new Map<string, number>()
-  for (const t of teams) if (t.association !== NO_ASSOCIATION) count.set(t.association, (count.get(t.association) ?? 0) + 1)
-  const assocs = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const [days, games, everyone, allLineups, managersRes, staffRes] = await Promise.all([
+    nfcDays(grade), nfcGames(grade), nfcEveryone(grade), nfcLineups(grade),
+    db.from('nfc_managers').select('user_id, real_name, team_name, association').order('team_name'),
+    db.from('profiles').select('id').eq('is_admin', true),
+  ])
+  if (managersRes.error || staffRes.error) throw new Error('NFC ladder: could not load the managers')
+  const managers = new Map((managersRes.data as NfcManager[]).map(m => [m.user_id, m]))
+  const staff = new Set(staffRes.data.map(s => s.id as string))
 
+  // Staff can't win: left out once public. In the preview they rank, so it can be tested.
+  const lineups = allLineups.filter(l => managers.has(l.user_id) && (!NFC_PUBLIC || !staff.has(l.user_id)))
+  const table = standings(lineups, games, new Map(everyone.map(p => [p.id, p])))
+  const started = days.filter(d => games.some(g => g.day === d.day))
+
+  const groups = new Map<string, typeof table>()
+  for (const r of table) {
+    const a = managers.get(r.user_id)!.association
+    if (a !== NO_ASSOCIATION) groups.set(a, [...(groups.get(a) ?? []), r])
+  }
+  const assocs = [...groups].map(([name, rows]) => ({
+    name, managers: rows.length, ranked: rows.length >= MIN_MANAGERS_TO_RANK,
+    top: rows.slice(0, COUNTED).reduce((n, r) => n + r.total, 0), average: Math.round(rows.reduce((n, r) => n + r.total, 0) / rows.length),
+  })).sort((a, b) => Number(b.ranked) - Number(a.ranked) || b.top - a.top || a.name.localeCompare(b.name))
+
+  const lead = { fontSize: '16px', lineHeight: 1.6, margin: '10px 0', color: '#dfe7f8' } as const
+  const box = { padding: '24px 18px', margin: '14px 0' } as const
+  const dim = { color: 'var(--nfc-dim)', fontSize: '14px' } as const
   return (
     <>
       <header style={{ padding: '34px 0 16px' }}><h1>Ladders</h1></header>
       <GradeTabs grade={grade} path="/nfc/ladder" />
-      <section className="nfc-panel" style={{ padding: '24px 20px', margin: '14px 0' }}>
-        <h2>Teams in</h2>
-        <p style={{ fontSize: '16px', lineHeight: 1.6, margin: '10px 0', color: '#dfe7f8' }}>{teams.length ? 'Points start on Thursday 18 February.' : 'No confirmed teams yet. Points start on Thursday 18 February.'}</p>
-        {teams.length > 0 && (
+
+      {started.length > 0 && (
+        <section className="nfc-panel" style={box}>
+          <h2>Best of the day</h2>
+          <table className="nfc-tab" style={{ marginTop: '8px' }}>
+            <tbody>{started.map(d => {
+              const high = Math.max(0, ...table.map(r => r.days[d.day - 1]))
+              const top = high ? table.filter(r => r.days[d.day - 1] === high) : []
+              return (
+                <tr key={d.day}>
+                  <td>{dayName(d.day)}{!d.confirmed_at && <span style={{ ...dim, display: 'block' }}>Provisional</span>}</td>
+                  <td><b>{top.length ? top.map(r => managers.get(r.user_id)!.team_name).join(', ') : 'No points yet'}</b></td>
+                  <td>{showPoints(high)}</td>
+                </tr>
+              )
+            })}</tbody>
+          </table>
+        </section>
+      )}
+
+      <section className="nfc-panel" style={box}>
+        <h2>{started.length ? 'Overall' : 'Teams in'}</h2>
+        {!started.length && <p style={lead}>{table.length ? 'Points start on Thursday 18 February.' : 'No confirmed teams yet. Points start on Thursday 18 February.'}</p>}
+        {started.some(d => !d.confirmed_at) && <p style={lead}>Provisional scores. They can change if the scorers make a correction.</p>}
+        {table.length > 0 && (
           <table className="nfc-tab">
-            <thead><tr><th>Team</th><th>Association</th></tr></thead>
-            <tbody>{teams.map(t => (
-              <tr key={t.user_id}><td><b>{t.team_name}</b><br /><span style={{ color: 'var(--nfc-dim)' }}>{t.real_name}{staffIds.has(t.user_id) ? ' (staff, not ranked)' : ''}</span></td><td>{t.association}</td></tr>
-            ))}</tbody>
+            <thead><tr>{started.length > 0 && <th style={{ width: '44px' }}>#</th>}<th>Team</th><th>{started.length ? 'Points' : 'Association'}</th></tr></thead>
+            <tbody>{table.map(r => {
+              const m = managers.get(r.user_id)!
+              return (
+                <tr key={r.user_id} style={r.user_id === user?.id ? { background: '#ffd84a1f' } : undefined}>
+                  {started.length > 0 && <td>{r.rank}</td>}
+                  <td>
+                    <b>{m.team_name}</b>
+                    <span style={{ ...dim, display: 'block' }}>{m.real_name}{started.length > 0 ? `, ${m.association}` : ''}{staff.has(r.user_id) ? ' (staff)' : ''}</span>
+                    {started.length > 1 && <span style={{ ...dim, display: 'block' }}>{started.map(d => `${dayName(d.day).slice(0, 3)} ${showPoints(r.days[d.day - 1])}`).join(', ')}</span>}
+                  </td>
+                  <td>{started.length ? showPoints(r.total) : m.association}</td>
+                </tr>
+              )
+            })}</tbody>
           </table>
         )}
       </section>
-      <section className="nfc-panel" style={{ padding: '24px 20px' }}>
+
+      <section className="nfc-panel" style={box}>
         <h2>Associations</h2>
-        <p style={{ fontSize: '16px', lineHeight: 1.6, margin: '10px 0', color: '#dfe7f8' }}>The top three managers from each association add up. It takes {MIN_MANAGERS_TO_RANK} to be ranked.</p>
+        <p style={lead}>The top three managers from each association add up. It takes {MIN_MANAGERS_TO_RANK} to be ranked.</p>
         {assocs.length > 0 && (
           <table className="nfc-tab">
-            <thead><tr><th>Association</th><th>Managers</th></tr></thead>
-            <tbody>{assocs.map(([a, n]) => <tr key={a}><td>{a}</td><td>{n >= MIN_MANAGERS_TO_RANK ? n : `${n}, needs ${MIN_MANAGERS_TO_RANK - n} more`}</td></tr>)}</tbody>
+            <thead><tr><th style={{ width: '44px' }}>#</th><th>Association</th><th>{started.length ? 'Top three' : 'Managers'}</th></tr></thead>
+            <tbody>{assocs.map(a => (
+              <tr key={a.name}>
+                <td>{a.ranked && started.length ? assocs.filter(x => x.ranked && x.top > a.top).length + 1 : '–'}</td>
+                <td>
+                  <b>{a.name}</b>
+                  <span style={{ ...dim, display: 'block' }}>
+                    {a.ranked ? `${a.managers} managers${started.length ? `, average ${showPoints(a.average)}` : ''}` : `Needs ${MIN_MANAGERS_TO_RANK - a.managers} more to rank`}
+                  </span>
+                </td>
+                <td>{started.length ? showPoints(a.top) : a.managers}</td>
+              </tr>
+            ))}</tbody>
           </table>
         )}
       </section>

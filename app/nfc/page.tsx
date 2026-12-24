@@ -1,6 +1,6 @@
 import NfcCard from '@/components/nfc/NfcCard'
 import { KITS, TOURNAMENT_START } from '@/lib/nfc/config'
-import { nfcGate, nfcPlayers, nfcSquad } from '@/lib/nfc/server'
+import { nfcGate, nfcDraft, nfcPlayers } from '@/lib/nfc/server'
 
 const STEPS = [
   ['Pick 16', '11 on the field and 5 on the bench. Pitchers, a catcher, infielders, outfielders and a DP.'],
@@ -10,7 +10,7 @@ const STEPS = [
 
 export default async function NfcHome() {
   const { user, isAdmin } = await nfcGate()
-  const [mens, squad] = await Promise.all([nfcPlayers('mens', isAdmin), user ? nfcSquad(user.id, 'mens') : null])
+  const [mens, squad] = await Promise.all([nfcPlayers('mens', isAdmin), user ? nfcDraft(user.id, 'mens') : null])
   // One card each from five associations, highest stars first
   const seen = new Set<string>()
   const top = mens.filter(p => !seen.has(p.association) && seen.add(p.association)).slice(0, 5)

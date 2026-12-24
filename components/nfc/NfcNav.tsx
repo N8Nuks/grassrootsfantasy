@@ -9,11 +9,11 @@ const LINKS = [
   { label: 'Rules', href: '/nfc/rules' },
 ]
 
-export default function NfcNav() {
+export default function NfcNav({ admin }: { admin: boolean }) {
   const path = usePathname()
   return (
     <nav className="nfc-nav" aria-label="NFC section">
-      {LINKS.map(l => <a key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+      {(admin ? [...LINKS, { label: 'Admin', href: '/nfc/admin' }] : LINKS).map(l => <a key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
     </nav>
   )
 }

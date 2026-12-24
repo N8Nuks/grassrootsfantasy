@@ -21,27 +21,16 @@ export default async function NfcRules() {
       <Box title="Your squad">
         <P>Pick 16 players for {STAR_CAP} stars or less. Every player costs 5 to 10 stars, and the price stays the same all tournament.</P>
         <P>You need all 16 spots filled to confirm your team.</P>
-        <table className="nfc-tab" style={{ marginTop: '12px' }}>
-          <thead><tr><th>Spot</th><th style={{ textAlign: 'left' }}>What counts</th></tr></thead>
-          <tbody>
-            {[
-              ['P1, one pitcher', 'Pitching, batting and running'],
-              ['P2, one pitcher', 'Pitching only'],
-              ['C, one catcher', 'Batting and running'],
-              ['IF, four infielders', 'Batting and running'],
-              ['OF, three outfielders', 'Batting and running'],
-              ['DP, any position', 'Batting and running'],
-              ['Bench, five in order', 'Scores only when covering'],
-            ].map(([a, b]) => <tr key={a}><td>{a}</td><td style={{ textAlign: 'left', fontWeight: 400, whiteSpace: 'normal' }}>{b}</td></tr>)}
-          </tbody>
-        </table>
+        <P>On the field: two pitchers, a catcher, four infielders, three outfielders and a DP who can be any position. On the bench: five players, in the order you want them used.</P>
       </Box>
 
       <Box title="Your bench">
-        <P>If one of your 11 doesn&apos;t play in a game, the first player on your bench who can play that spot, and did play, comes in and scores there. If nobody can cover, that spot scores nothing for that game.</P>
+        <P>If one of your 11 sits out a game, your bench covers. The first bench player who can play that spot, and who played in their own team&apos;s game at that stage of the day, scores instead.</P>
+        <P>First game covers first game, second covers second. If nobody can cover, that spot scores nothing for that game.</P>
       </Box>
 
       <Box title="Points">
+        <P>Every player scores everything they do. A pitcher who bats scores for both, and so does an outfielder who pitches.</P>
         <P>Every game counts the same, from Thursday morning to the finals. A player can&apos;t score below zero in a game.</P>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px 32px', marginTop: '14px' }}>
           <Points caption="Batting and running" rows={BATTING} />

@@ -1,6 +1,9 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
-import { nfcGate, nfcManager, nfcPlayers, nfcSettings, nfcSquad } from '@/lib/nfc/server'
+import { lineupFor } from '@/lib/nfc/scoring'
+import { nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
+import { canEnter, currentWindow, dayName } from '@/lib/nfc/window'
 import EnterForm from './EnterForm'
+import MyPoints from './MyPoints'
 import SquadBuilder from './SquadBuilder'
 
 export default async function NfcTeam({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
@@ -15,12 +18,23 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
     </section>
   )
 
-  const [manager, settings, players, saved] = await Promise.all([
-    nfcManager(user.id), nfcSettings(), nfcPlayers(grade, isAdmin), nfcSquad(user.id, grade),
+  const [manager, marketOpen, days, lineups, saved, games, everyone] = await Promise.all([
+    nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id), nfcDraft(user.id, grade), nfcGames(grade), nfcEveryone(grade),
   ])
   if (!manager) return <EnterForm />
 
-  const locked = new Date() >= new Date(settings.lock_at)
+  // eslint-disable-next-line react-hooks/purity -- rendered on the server for each request
+  const win = currentWindow(days, Date.now())
+  const base = lineupFor(lineups, win.day - 1)?.squad ?? null   // played the day before; null for a new team
+  const inForce = lineupFor(lineups, win.day)?.squad ?? null    // plays next as things stand
+  const players = await nfcPlayers(grade, isAdmin, Object.values(inForce ?? {}).concat(Object.values(base ?? {})))
+  // A draft left over from before tonight's window opened is out of date
+  const fresh = saved && (!inForce || !win.openedAt || Date.parse(saved.updated_at) > Date.parse(win.openedAt))
+  const start = win.open && fresh ? saved.draft : inForce ?? {}
+  const shut = !marketOpen && !isAdmin ? 'Team selection is not open yet.'
+    : win.day > 4 ? 'The tournament has finished.'
+    : !win.open ? "Squads are locked. Changes open after today's last game."
+    : !base && !canEnter(win.day) ? 'New teams closed after Friday night.' : null
   return (
     <>
       <header style={{ padding: '30px 0 14px' }}>
@@ -30,8 +44,9 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
       <GradeTabs grade={grade} path="/nfc/team" />
       {players.length === 0
         ? <p className="nfc-panel" style={{ padding: '24px 20px', marginTop: '14px', fontSize: '16px' }}>Team selection opens once the {grade === 'mens' ? "men's" : "women's"} players are named.</p>
-        : <SquadBuilder key={grade} grade={grade} players={players} draft={saved?.draft ?? {}} confirmed={saved?.confirmed ?? null}
-            readOnly={locked || (!isAdmin && !settings.market_open)} readOnlyNote={locked ? 'Squads are locked.' : 'Team selection is not open yet.'} />}
+        : <SquadBuilder key={`${grade}-${win.day}-${win.open}`} grade={grade} players={players} draft={start} confirmed={inForce} base={base}
+            day={win.day} lockAt={win.lockAt} lockDay={win.day <= 4 ? dayName(win.day) : ''} readOnly={!!shut} readOnlyNote={shut ?? ''} />}
+      <MyPoints days={days} lineups={lineups} games={games} everyone={everyone} />
     </>
   )
 }

@@ -5,6 +5,7 @@ import NfcCard, { kitVars } from '@/components/nfc/NfcCard'
 import { kitOf, SLOTS, STAR_CAP, type NfcGrade } from '@/lib/nfc/config'
 import { eligible, emptySlots, maxForSlot, slotDef, starsUsed, type NfcPlayer, type Squad } from '@/lib/nfc/squad'
 import { splitName } from '@/lib/names'
+import { newPlayers, transfersAllowed } from '@/lib/nfc/window'
 
 /* Field on the left two-thirds, every player on the right third — the same
    layout as the NFSPL Field view. Tap a spot: players who fit it, and who you
@@ -18,8 +19,9 @@ const BENCH = SLOTS.filter(s => !s.live)
 const last = (p: NfcPlayer) => splitName(p.name).last || p.name
 const same = (a: Squad, b: Squad | null) => !!b && SLOTS.every(s => (a[s.slot] ?? '') === (b[s.slot] ?? ''))
 
-export default function SquadBuilder({ grade, players, draft, confirmed: initialConfirmed, readOnly, readOnlyNote }: {
-  grade: NfcGrade; players: NfcPlayer[]; draft: Squad; confirmed: Squad | null; readOnly: boolean; readOnlyNote: string
+export default function SquadBuilder({ grade, players, draft, confirmed: initialConfirmed, base, day, lockAt, lockDay, readOnly, readOnlyNote }: {
+  grade: NfcGrade; players: NfcPlayer[]; draft: Squad; confirmed: Squad | null
+  base: Squad | null; day: number; lockAt: string | null; lockDay: string; readOnly: boolean; readOnlyNote: string
 }) {
   const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
   // A player taken off the market since the last save leaves an empty spot
@@ -47,6 +49,11 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
   const slotOf = useMemo(() => new Map(Object.entries(squad).map(([s, id]) => [id, s])), [squad])
   const nextMax = empty.length ? maxForSlot(empty[0].slot, squad, byId) : 0
   const isConfirmed = same(squad, confirmed)
+  // Overnight only: a team that has already played can bring in one new player, or none
+  const limited = day > 1 && !!base
+  const allowed = transfersAllowed(day)
+  const usedTransfers = base ? newPlayers(squad, base).length : 0
+  const closes = lockAt ? new Date(lockAt).toLocaleTimeString('en-NZ', { timeZone: 'Pacific/Auckland', hour: 'numeric', minute: '2-digit' }) : ''
 
   /* Saves run one at a time, in order, so a slow early save can't land on top
      of a later one. */
@@ -85,6 +92,11 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
     if (from) {
       const other = squad[slot] ? byId.get(squad[slot]) : null
       return other && from !== slot && !eligible(from, other.positions) ? `${tag(other)} can't take ${tag(p)}'s spot.` : null
+    }
+    if (limited && base && !Object.values(base).includes(p.id)) {
+      const rest = { ...squad }
+      delete rest[slot]
+      if (newPlayers(rest, base).length >= allowed) return allowed ? `You have used tonight's transfer.` : 'No transfers tonight. Swaps only.'
     }
     const max = maxForSlot(slot, squad, byId)
     return p.stars > max ? `${tag(p)} costs ${p.stars} stars. You can spend up to ${max} here.` : null
@@ -184,6 +196,15 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
         <div className="nfc-track" aria-hidden="true"><i style={{ width: `${Math.max(0, STAR_CAP - used)}%` }} /></div>
       </div>
 
+      {!readOnly && day > 1 && (
+        <p className="nfc-panel" style={{ padding: '13px 14px', marginTop: '8px', fontSize: '15px', lineHeight: 1.5, borderColor: '#ffd84a80' }}>
+          <b style={{ color: 'var(--nfc-gold)' }}>Your team for {lockDay}.</b> Changes close at {closes}.{' '}
+          {!base ? 'Pick any 16. You score from this day on.'
+            : allowed ? `Swap your bench as much as you like. Transfers: ${Math.max(0, allowed - usedTransfers)} left.`
+            : 'Swap your bench as much as you like. No transfers tonight.'}
+        </p>
+      )}
+
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', minHeight: '52px' }}>
         <p role="status" style={{ fontSize: '14px', fontWeight: 800, color: note ? '#ffb3b3' : '#dfe7f8' }}>{hint}</p>
         {selPlayer && sel && !readOnly && (
@@ -243,10 +264,10 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
             {isConfirmed ? 'Team confirmed' : empty.length ? `${empty.length} ${empty.length === 1 ? 'spot' : 'spots'} to fill` : 'Confirm team'}
           </button>
           <p style={{ fontSize: '14px', lineHeight: 1.5, marginTop: '11px', color: '#dfe7f8' }}>
-            {isConfirmed ? 'You are in. You can keep changing it until first pitch on Thursday.'
+            {isConfirmed ? `This team plays on ${lockDay}. You can change it until first pitch at ${closes}.`
               : empty.length ? `Still empty: ${empty.map(s => s.label).join(', ')}.`
               : 'All 16 spots are filled.'}
-            {confirmed && !isConfirmed && ' Your last confirmed team still counts until you confirm these changes.'}
+            {confirmed && !isConfirmed && ' Your last confirmed team plays unless you confirm these changes.'}
           </p>
           <p role="status" style={{ fontSize: '13px', marginTop: '6px', color: 'var(--nfc-dim)', minHeight: '18px' }}>
             {saving === 'saving' ? 'Saving…' : saving === 'saved' ? 'Changes saved' : saving === 'error' ? 'Not saved' : ''}

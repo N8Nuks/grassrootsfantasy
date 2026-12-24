@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 export default async function NfcLayout({ children }: { children: React.ReactNode }) {
-  await nfcGate()
+  const { isAdmin } = await nfcGate()
   return (
     <>
       <Nav />
@@ -25,7 +25,7 @@ export default async function NfcLayout({ children }: { children: React.ReactNod
               Hidden preview. Only admins can see this section.
             </p>
           )}
-          <NfcNav />
+          <NfcNav admin={isAdmin} />
           {children}
         </div>
       </main>

@@ -19,8 +19,8 @@ export type SlotDef = { slot: string; label: string; need: Pos | null; live: boo
 
 /* 16 spots: 11 live, 5 bench in order. need = null means any position. */
 export const SLOTS: SlotDef[] = [
-  { slot: 'P1', label: 'P1', need: 'P', live: true },
-  { slot: 'P2', label: 'P2', need: 'P', live: true },
+  { slot: 'P1', label: 'P', need: 'P', live: true },
+  { slot: 'P2', label: 'P', need: 'P', live: true },
   { slot: 'C', label: 'C', need: 'C', live: true },
   { slot: 'IF1', label: 'IF', need: 'IF', live: true },
   { slot: 'IF2', label: 'IF', need: 'IF', live: true },
@@ -69,7 +69,7 @@ export const BATTING: [string, string][] = [
   ['Caught stealing', '−1'], ['Strikeout', '−1'],
 ]
 export const PITCHING: [string, string][] = [
-  ['Win', '2'], ['Inning pitched', '0.5'], ['Strikeout', '0.25'], ['Walk', '−0.5'], ['Earned run', '−1'],
+  ['Win', '2'], ['Inning pitched', '0.5'], ['Strikeout by the pitcher', '0.25'], ['Walk given up', '−0.5'], ['Earned run', '−1'],
 ]
 
 export const TOURNAMENT_START = Date.parse('2027-02-18T00:00:00+13:00')

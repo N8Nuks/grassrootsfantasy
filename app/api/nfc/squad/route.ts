@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { nfcAccess, nfcManager, nfcPlayers, nfcSettings } from '@/lib/nfc/server'
+import { lineupFor } from '@/lib/nfc/scoring'
+import { nfcAccess, nfcDays, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { squadProblem, starsUsed, type Squad } from '@/lib/nfc/squad'
+import { changeProblem, currentWindow } from '@/lib/nfc/window'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 
 /* Saves a squad. A draft can have gaps; confirming needs all 16 spots within
-   100 stars. The confirmed team is kept apart from the draft, so changing the
-   draft never takes a confirmed team out of the competition. */
+   100 stars. A confirmed team is stored against the day it will play, so last
+   night's change can never rewrite yesterday's score, and changing the draft
+   never takes a confirmed team out of the competition. */
 export async function POST(request: Request) {
   const { user, isAdmin, allowed } = await nfcAccess()
   if (!allowed) return bad('Not found', 404)
@@ -22,20 +25,28 @@ export async function POST(request: Request) {
   for (const [slot, id] of Object.entries(raw)) if (typeof id === 'string' && id) squad[slot] = id
   const confirm = body?.confirm === true
 
-  const [manager, settings, players] = await Promise.all([nfcManager(user.id), nfcSettings(), nfcPlayers(grade, isAdmin)])
+  const [manager, marketOpen, days, lineups] = await Promise.all([nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id)])
   if (!manager) return bad('Enter the NFC first.', 403)
-  if (!isAdmin && !settings.market_open) return bad('Team selection is not open yet.', 403)
-  if (Date.now() >= Date.parse(settings.lock_at)) return bad('Squads are locked.', 423)
+  if (!isAdmin && !marketOpen) return bad('Team selection is not open yet.', 403)
 
-  const byId = new Map(players.map(p => [p.id, p]))
-  const problem = squadProblem(squad, byId, confirm)
+  const win = currentWindow(days, Date.now())
+  if (!win.open) return bad(win.day > 4 ? 'The tournament has finished.' : "Squads are locked until today's last game is over.", 423)
+
+  // The team this change starts from: the one that played the day before
+  const base = lineupFor(lineups, win.day - 1)?.squad ?? null
+  const byId = new Map((await nfcPlayers(grade, isAdmin, base ? Object.values(base) : [])).map(p => [p.id, p]))
+  const problem = squadProblem(squad, byId, confirm) ?? (confirm ? changeProblem(squad, base, win.day) : null)
   if (problem) return bad(problem)
 
+  const db = createAdminClient()
   const now = new Date().toISOString()
-  const { error } = await createAdminClient().from('nfc_squads').upsert({
-    user_id: user.id, grade, draft: squad, updated_at: now,
-    ...(confirm ? { confirmed: squad, confirmed_at: now, confirmed_stars: starsUsed(squad, byId) } : {}),
-  }, { onConflict: 'user_id,grade' })
-  if (error) return bad('Your squad did not save. Try again.', 500)
-  return NextResponse.json({ ok: true, confirmed_at: confirm ? now : null })
+  if (confirm) {
+    const { error } = await db.from('nfc_lineups').upsert(
+      { user_id: user.id, grade, day: win.day, squad, stars: starsUsed(squad, byId), confirmed_at: now },
+      { onConflict: 'user_id,grade,day' })
+    if (error) return bad('Your team did not confirm. Try again.', 500)
+  }
+  const { error } = await db.from('nfc_squads').upsert({ user_id: user.id, grade, draft: squad, updated_at: now }, { onConflict: 'user_id,grade' })
+  if (error && !confirm) return bad('Your squad did not save. Try again.', 500)
+  return NextResponse.json({ ok: true, day: win.day })
 }

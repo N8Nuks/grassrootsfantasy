@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { ASSOCIATIONS } from '@/lib/nfc/config'
-import { nfcAccess, nfcSettings } from '@/lib/nfc/server'
+import { nfcAccess, nfcMarketOpen } from '@/lib/nfc/server'
 import { teamNameProblem } from '@/lib/team-name'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const problem = teamNameProblem(teamName)
   if (problem) return bad(problem)
   if (!ASSOCIATIONS.includes(association)) return bad('Choose your association from the list.')
-  if (!isAdmin && !(await nfcSettings()).market_open) return bad('Entries are not open yet.', 403)
+  if (!isAdmin && !(await nfcMarketOpen())) return bad('Entries are not open yet.', 403)
 
   const { error } = await createAdminClient().from('nfc_managers')
     .insert({ user_id: user.id, real_name: realName, team_name: teamName, association })
