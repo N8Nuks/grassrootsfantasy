@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import NfcCard from '@/components/nfc/NfcCard'
-import SponsorMark from '@/components/nfc/SponsorMark'
+import Sponsors from '@/components/nfc/Sponsors'
 import { KITS, LOGOS, TOURNAMENT_START } from '@/lib/nfc/config'
 import { nfcGate, nfcDraft, nfcPlayers } from '@/lib/nfc/server'
-import { PRIZES_BY } from '@/lib/nfc/sponsors'
+import { PRIZES } from '@/lib/nfc/sponsors'
 
 const STEPS = [
   ['Pick 16', '11 on the field and 5 on the bench. All 16 score, in every game they play.'],
@@ -65,17 +65,19 @@ export default async function NfcHome() {
         <p style={{ marginTop: '20px' }}><a href="/nfc/rules" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>Read the full rules</a></p>
       </section>
 
-      <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px 32px' }}>
-        <div style={{ flex: '1 1 300px' }}>
-          <h2 style={{ marginBottom: '10px' }}>Prizes</h2>
-          <p style={{ fontSize: '16px', lineHeight: 1.6, color: '#dfe7f8', maxWidth: '52ch' }}>
-            There are prizes to win in both the men&apos;s and women&apos;s grades. Details to come.
-          </p>
-        </div>
-        <div>
-          <p className="nfc-narrow" style={{ fontSize: '17px', color: 'var(--nfc-gold)', marginBottom: '8px' }}>Supplied by</p>
-          <SponsorMark sponsor={PRIZES_BY} size={30} />
-        </div>
+      <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px' }}>
+        <h2 style={{ marginBottom: '8px' }}>Prizes</h2>
+        <p style={{ fontSize: '16px', lineHeight: 1.6, color: '#dfe7f8', marginBottom: '20px' }}>Two to win in each grade, men&apos;s and women&apos;s.</p>
+        <ul style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '22px', marginBottom: '20px' }}>
+          {PRIZES.map(([t, d]) => (
+            <li key={t}>
+              <p className="nfc-wide" style={{ fontSize: '19px', color: 'var(--nfc-gold)', marginBottom: '8px' }}>{t}</p>
+              <p style={{ fontSize: '16px', lineHeight: 1.55, color: '#dfe7f8' }}>{d}</p>
+            </li>
+          ))}
+        </ul>
+        <p style={{ fontSize: '16px', lineHeight: 1.6, color: '#dfe7f8', marginBottom: '24px' }}>Daily winners get a shout-out on our social media.</p>
+        <Sponsors size={26} />
       </section>
 
       <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px' }}>

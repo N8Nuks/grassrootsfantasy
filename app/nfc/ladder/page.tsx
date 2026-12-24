@@ -1,10 +1,10 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC } from '@/lib/nfc/config'
 import NfcAvatar from '@/components/nfc/NfcAvatar'
-import SponsorMark from '@/components/nfc/SponsorMark'
+import Sponsors from '@/components/nfc/Sponsors'
 import { showPoints, standings } from '@/lib/nfc/scoring'
 import { nfcDays, nfcGames, nfcCaptains, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
-import { PRIZES_BY } from '@/lib/nfc/sponsors'
+import { HIGH_SCORE_DAYS } from '@/lib/nfc/sponsors'
 import { dayName } from '@/lib/nfc/window'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -28,6 +28,10 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
   const table = standings(lineups, games, captains)
   const started = days.filter(d => games.some(g => g.day === d.day))
 
+  // The prize for the best single day, over the first three days
+  const early = table.map(r => ({ user_id: r.user_id, best: Math.max(...r.days.slice(0, HIGH_SCORE_DAYS)) }))
+  const highScore = Math.max(0, ...early.map(r => r.best))
+
   const groups = new Map<string, typeof table>()
   for (const r of table) {
     const a = managers.get(r.user_id)!.association
@@ -45,10 +49,7 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
     <>
       <header style={{ padding: '34px 0 16px' }}><h1>Ladders</h1></header>
       <GradeTabs grade={grade} path="/nfc/ladder" />
-      <div className="nfc-panel" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', padding: '14px 18px', margin: '14px 0 0' }}>
-        <span className="nfc-narrow" style={{ fontSize: '17px', color: 'var(--nfc-gold)' }}>Prizes by</span>
-        <SponsorMark sponsor={PRIZES_BY} size={18} />
-      </div>
+      <div className="nfc-panel" style={{ padding: '16px 18px', margin: '14px 0 0' }}><Sponsors size={16} /></div>
 
       {started.length > 0 && (
         <section className="nfc-panel" style={box}>
@@ -66,6 +67,12 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
               )
             })}</tbody>
           </table>
+          {highScore > 0 && (
+            <p style={{ ...lead, marginBottom: 0 }}>
+              <span className="nfc-narrow" style={{ color: 'var(--nfc-gold)', fontSize: '18px', display: 'block' }}>All Time High Score</span>
+              <b>{showPoints(highScore)}</b>, {early.filter(r => r.best === highScore).map(r => managers.get(r.user_id)!.team_name).join(', ')}
+            </p>
+          )}
         </section>
       )}
 

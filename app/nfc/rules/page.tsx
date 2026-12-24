@@ -1,6 +1,7 @@
 import { BATTING, MIN_MANAGERS_TO_RANK, PITCHING, STAR_CAP } from '@/lib/nfc/config'
 import { CAPTAIN, VICE } from '@/lib/nfc/captains'
 import { nfcGate } from '@/lib/nfc/server'
+import { PRIZES, PRIZES_BY } from '@/lib/nfc/sponsors'
 
 const P = ({ children }: { children: React.ReactNode }) => <p style={{ fontSize: '16px', lineHeight: 1.65, color: '#dfe7f8', maxWidth: '68ch', marginTop: '10px' }}>{children}</p>
 const Box = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -54,6 +55,12 @@ export default async function NfcRules() {
         <P>The overall winner in each grade has the most points across the four days. There is also a daily winner in each grade on Thursday, Friday and Saturday.</P>
         <P>A tie goes to the team with the highest single day, then to the team that spent fewer stars.</P>
         <P>The association ladder adds up the top three managers from each association. An association needs at least {MIN_MANAGERS_TO_RANK} managers to be ranked.</P>
+      </Box>
+
+      <Box title="Prizes">
+        <P>There are two prizes in each grade, supplied by {PRIZES_BY.name}.</P>
+        {PRIZES.map(([t, d]) => <P key={t}><b>{t}:</b> {d}</P>)}
+        <P>Daily winners get a shout-out on our social media.</P>
       </Box>
 
       <Box title="Scores and who can play">
