@@ -107,21 +107,27 @@
 
 /* Records */
 .nfc-recs { display: grid; gap: 10px; align-items: start; margin-top: 14px; }
-.nfc-rec summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
-.nfc-rec summary::-webkit-details-marker { display: none; }
-.nfc-rec summary:focus-visible { outline: 3px solid var(--nfc-gold); outline-offset: 2px; border-radius: 16px; }
-.nfc-rec .top { flex: 1; min-width: 0; }
-.nfc-rec .cat { font-size: 16px; line-height: 1.15; color: var(--nfc-gold); }
-.nfc-rec .who { font-size: 18px; font-weight: 800; line-height: 1.3; margin-top: 3px; }
-.nfc-rec .val { font-size: 27px; }
-.nfc-rec .arr { width: 9px; height: 9px; flex: none; border: solid var(--nfc-dim); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
-.nfc-rec[open] .arr { transform: rotate(-135deg); }
-.nfc-rec ol { list-style: none; margin: 0; padding: 0 16px 12px; }
+.nfc-jump { margin-top: 6px; }
+.nfc-jump a { color: var(--nfc-ink); border: 1px solid var(--nfc-line); margin-right: 6px; }
+.nfc-rec { padding: 18px 16px 6px; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 74px); }
+.nfc .nfc-rec h2 { font-size: 23px; font-stretch: 62%; font-weight: 800; letter-spacing: .03em; color: var(--nfc-gold); }
+.nfc-rec .note { font-size: 14px; margin-top: 5px; color: var(--nfc-dim); }
+.nfc-rec ol { list-style: none; margin: 0; padding: 8px 0 0; }
+.nfc-rec details ol { padding-top: 0; }
 .nfc-rec li { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--nfc-line); font-size: 16px; }
+.nfc-rec > ol li:first-child { border-top: 0; }
 .nfc-rec li .rk { width: 22px; flex: none; font-size: 14px; color: var(--nfc-dim); }
 .nfc-rec li .nm { flex: 1; min-width: 0; font-weight: 700; }
 .nfc-rec li small { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--nfc-dim); }
 .nfc-rec li b { font-size: 17px; }
+.nfc-rec li.one b { font-size: 22px; color: var(--nfc-gold); }
+.nfc-rec summary { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-top: 1px solid var(--nfc-line); cursor: pointer; list-style: none; font-size: 15px; font-weight: 800; }
+.nfc-rec summary::-webkit-details-marker { display: none; }
+.nfc-rec summary:focus-visible { outline: 3px solid var(--nfc-gold); outline-offset: 2px; }
+.nfc-rec .open, .nfc-rec details[open] .shut { display: none; }
+.nfc-rec details[open] .open { display: inline; }
+.nfc-rec .arr { width: 10px; height: 10px; margin-right: 6px; border: solid var(--nfc-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.nfc-rec details[open] .arr { transform: rotate(-135deg); }
 @media (min-width: 760px) { .nfc-recs { grid-template-columns: 1fr 1fr; } }
 .nfc-foot { min-height: 0; border-top: 1px solid var(--nfc-line); background: #03060e; }
 .nfc-foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; padding: 36px 0 26px; }

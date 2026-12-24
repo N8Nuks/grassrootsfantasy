@@ -1,10 +1,20 @@
 import { nfcGate } from '@/lib/nfc/server'
-import { nfcRecords, type Scope, type Side } from '@/lib/nfc/records'
+import { nfcRecords, type RecordRow, type Scope, type Side } from '@/lib/nfc/records'
 import type { NfcGrade } from '@/lib/nfc/config'
 
 const SIDES: [Side, string][] = [['bat', 'Batting'], ['pit', 'Pitching'], ['fld', 'Fielding']]
 const SCOPES: [Scope, string][] = [['career', 'Career'], ['single', 'Single championship']]
 const GRADES: [NfcGrade, string][] = [['mens', "Men's"], ['womens', "Women's"]]
+
+const FIRST = 10   // shown straight away; the rest of the top 50 is in the drop-down
+
+const row = (r: RecordRow) => (
+  <li key={`${r.name} ${r.span} ${r.teams}`} className={r.rank === 1 ? 'one' : undefined}>
+    <span className="rk">{r.rank}</span>
+    <span className="nm">{r.name}<small>{r.teams}, {r.span}</small></span>
+    <b>{r.value}</b>
+  </li>
+)
 
 export default async function NfcRecords({ searchParams }: { searchParams: Promise<{ grade?: string; scope?: string; side?: string }> }) {
   const q = await searchParams
@@ -28,37 +38,36 @@ export default async function NfcRecords({ searchParams }: { searchParams: Promi
         <p style={{ fontSize: '16px', lineHeight: 1.6, marginTop: '12px', color: '#dfe7f8', maxWidth: '56ch' }}>
           {scope === 'career'
             ? 'Career totals at the National Fastpitch Championship, for players with two or more championships.'
-            : 'The best a player has done at one National Fastpitch Championship.'} Tap a record for the top 10.
+            : 'The best a player has done at one National Fastpitch Championship.'}
         </p>
       </header>
       {tabs('Grade', GRADES, grade, 'grade')}
       {tabs('Records', SCOPES, scope, 'scope')}
       {tabs('Category', SIDES, side, 'side')}
 
+      <nav className="nfc-nav nfc-jump" aria-label="Jump to a record">
+        {lists.map(l => <a key={l.key} href={`#${l.key}`}>{l.label}</a>)}
+      </nav>
+
       <div className="nfc-recs">
         {lists.map(l => {
-          const first = l.rows.filter(r => r.rank === 1)
+          const rest = l.rows.slice(FIRST)
           return (
-            <details key={l.key} className="nfc-panel nfc-rec">
-              <summary>
-                <div className="top">
-                  <p className="cat nfc-narrow">{l.label}</p>
-                  <p className="who">{first.length > 2 ? `${first.length} players level` : first.map(r => r.name).join(', ')}</p>
-                </div>
-                <span className="val nfc-wide">{l.rows[0].value}</span>
-                <i className="arr" aria-hidden="true" />
-              </summary>
-              <ol>
-                {l.note && <li style={{ fontSize: '14px', color: 'var(--nfc-dim)' }}>{l.note}.</li>}
-                {l.rows.map(r => (
-                  <li key={`${r.name} ${r.span} ${r.teams}`}>
-                    <span className="rk">{r.rank}</span>
-                    <span className="nm">{r.name}<small>{r.teams}, {r.span}</small></span>
-                    <b>{r.value}</b>
-                  </li>
-                ))}
-              </ol>
-            </details>
+            <section key={l.key} id={l.key} className="nfc-panel nfc-rec">
+              <h2 className="nfc-narrow">{l.label}</h2>
+              {l.note && <p className="note">{l.note}.</p>}
+              <ol>{l.rows.slice(0, FIRST).map(row)}</ol>
+              {rest.length > 0 && (
+                <details>
+                  <summary>
+                    <span className="shut">Show the {l.rows.length === 50 ? 'top 50' : `full list of ${l.rows.length}`}</span>
+                    <span className="open">Show the top 10 only</span>
+                    <i className="arr" aria-hidden="true" />
+                  </summary>
+                  <ol>{rest.map(row)}</ol>
+                </details>
+              )}
+            </section>
           )
         })}
       </div>

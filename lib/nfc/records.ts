@@ -5,14 +5,14 @@ import DATA from './records.json'
 
 /* NFC career and single-championship records, from the 12 championships on
    file (2011/12 to 2025/26; no stats for 2014/15, 2015/16 or 2021/22). Each list
-   holds 30 names so that ten still show when somebody has to be left out. */
+   holds 70 names so that 50 still show when somebody has to be left out. */
 export type RecordRow = { name: string; value: string; teams: string; span: string; rank: number }
 export type RecordList = { key: string; label: string; note?: string; rows: RecordRow[] }
 export type Scope = 'career' | 'single'
 export type Side = 'bat' | 'pit' | 'fld'
 type Raw = { key: string; label: string; note?: string; rows: string[][] }
 
-const TOP = 10
+const TOP = 50
 
 /* Same rule as the Book of Records: an under-18 without consent never shows.
    If that can't be checked, nothing is shown. */
