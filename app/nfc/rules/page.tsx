@@ -60,6 +60,7 @@ export default async function NfcRules() {
       <Box title="Prizes">
         <P>There are two prizes in each grade, supplied by {PRIZES_BY.name}.</P>
         {PRIZES.map(([t, d]) => <P key={t}><b>{t}:</b> {d}</P>)}
+        <P>If two teams tie for the All Time High Score, both win. If three or more tie, it goes to countback: whoever had the most points on the ladder the day before the score was made, then the day before that, until they are split. Teams that can&apos;t be split share it.</P>
         <P>Daily winners get a shout-out on our social media.</P>
       </Box>
 

@@ -55,6 +55,26 @@ export const lineupFor = <T extends { day: number }>(lineups: T[], day: number):
 
 export type Standing = { user_id: string; total: number; days: number[]; best: number; stars: number; rank: number }
 
+type DayScores = { user_id: string; days: number[]; best: number }
+
+/* Who has the All Time High Score: the best single day (Nate, 24 Dec 2026). Two
+   teams level share it. Three or more go to countback: the most total points on
+   the ladder the day before the score was made, then the day before that, until
+   they are split. Level all the way back, they share. When the scores were made on
+   different days, it starts from the day before the last of them. */
+export function highScore(table: DayScores[]): { points: number; tied: number; holders: string[] } {
+  const points = Math.max(0, ...table.map(r => r.best))
+  if (!points) return { points, tied: 0, holders: [] }
+  const tied = table.filter(r => r.best === points)
+  let left = tied
+  const after = (r: DayScores, days: number) => r.days.slice(0, days).reduce((a, b) => a + b, 0)
+  for (let days = Math.max(...tied.map(r => r.days.indexOf(points))); days > 0 && left.length > 2; days--) {
+    const top = Math.max(...left.map(r => after(r, days)))
+    left = left.filter(r => after(r, days) === top)
+  }
+  return { points, tied: tied.length, holders: left.map(r => r.user_id) }
+}
+
 /* Overall ladder. A tie goes to the higher single day, then to fewer stars. */
 export function standings(lineups: Lineup[], games: NfcGame[], captains: Map<string, Picks>): Standing[] {
   const byUser = new Map<string, Lineup[]>()
