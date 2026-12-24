@@ -1,7 +1,7 @@
 import { normName, snapName } from '@/lib/nameMatch'
 import { MAX_STARS, MIN_STARS, type Pos } from './config'
 
-/* Reads pasted team lists and sign-in lists for the owner's Players page.
+/* Reads pasted team lists and opt-out lists for the owner's Players page.
    Only an exact name (ignoring capitals, macrons and hyphens) is treated as
    the same person. Anything close is shown to the owner, never guessed. */
 
@@ -85,10 +85,12 @@ export function fixedProblem(old: { name: string; positions: string[]; stars: nu
   return lost.length ? `${old.name} is in ${teams(held)}, so has to keep ${lost.join(' and ')}.` : null
 }
 
-export type SignInCheck = { rows: RosterPlayer[]; already: number; unmatched: string[] }
-export function checkSignIns(text: string, everyone: RosterPlayer[]): SignInCheck {
+/* signed_in is true for everyone (all NFC players sign in with Softball NZ);
+   false means the player has opted out. */
+export type OptOutCheck = { rows: RosterPlayer[]; already: number; unmatched: string[] }
+export function checkOptOuts(text: string, everyone: RosterPlayer[]): OptOutCheck {
   const byName = new Map(everyone.map(p => [normName(p.name), p]))
-  const out: SignInCheck = { rows: [], already: 0, unmatched: [] }
+  const out: OptOutCheck = { rows: [], already: 0, unmatched: [] }
   const seen = new Set<string>()
   const list = lines(text)
   for (const line of list[0] && isHeader(list[0]) ? list.slice(1) : list) {
@@ -97,7 +99,7 @@ export function checkSignIns(text: string, everyone: RosterPlayer[]): SignInChec
     seen.add(key)
     const p = byName.get(key)
     if (!p) { const close = snapName(name, everyone); out.unmatched.push(close ? `${name} (did you mean ${where(close)}?)` : name) }
-    else if (p.signed_in) out.already++
+    else if (!p.signed_in) out.already++
     else out.rows.push(p)
   }
   return out

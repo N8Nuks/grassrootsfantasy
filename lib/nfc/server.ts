@@ -41,26 +41,27 @@ export async function nfcGate() {
   return access
 }
 
-/* Players who have not signed in with Softball NZ are never shown to the
-   public. Admins see them, so the market can be built and checked first.
+/* The public sees players named for 2027 who haven't opted out. Admins also see
+   those not named yet, so the market can be built and checked first. Nobody
+   can pick a player who has opted out.
    A player in `keep` (already in this manager's team) stays, so taking someone
    off the market never leaves a hole in a team that is playing. */
 export async function nfcPlayers(grade: NfcGrade, isAdmin: boolean, keep: string[] = []): Promise<NfcPlayer[]> {
   const kept = new Set(keep)
-  return (await nfcEveryone(grade)).filter(p => kept.has(p.id) || (p.active && (isAdmin || p.signed_in)))
+  return (await nfcEveryone(grade)).filter(p => kept.has(p.id) || (p.active && p.signed_in && (isAdmin || p.named)))
     .map(({ id, name, grade, association, team, positions, stars }) => ({ id, name, grade, association, team, positions, stars }))
 }
 
 /* Every player ever loaded, for scoring */
 export const nfcEveryone = cache(async (grade: NfcGrade) => {
   const { data, error } = await createAdminClient().from('nfc_players')
-    .select('id, full_name, grade, association, team, positions, stars, active, signed_in')
+    .select('id, full_name, grade, association, team, positions, stars, active, signed_in, named_2027')
     .eq('grade', grade).order('stars', { ascending: false }).order('full_name')
   if (error) throw new Error(`nfc_players: ${error.message}`)
   return (data ?? []).map(p => ({
     id: p.id as string, name: p.full_name as string, grade: p.grade as NfcGrade, association: p.association as string,
     team: p.team as string | null, positions: (p.positions ?? []) as string[], stars: p.stars as number,
-    active: p.active as boolean, signed_in: p.signed_in as boolean,
+    active: p.active as boolean, signed_in: p.signed_in as boolean, named: p.named_2027 as boolean,
   }))
 })
 

@@ -60,6 +60,13 @@ export default async function NfcRules() {
         <P>Scores are provisional each night and can change if the scorers make a correction. The final result is confirmed on Sunday evening.</P>
         <P>Anyone can play, including players in the tournament. You enter with your real name. Black Diamond Labs staff can&apos;t win.</P>
       </Box>
+
+      <div id="players" style={{ scrollMarginTop: '90px' }}>
+        <Box title="For players">
+          <P>Don&apos;t want a card? You can opt out. Email <a href="mailto:info@grassrootsfantasy.co.nz?subject=Opt%20out%20of%20the%20SNZ%20NFC" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>info@grassrootsfantasy.co.nz</a> and it comes down within 48 hours. You don&apos;t have to give a reason.</P>
+          <P>Every point comes from the official stats. There is no voting. If something on your card is wrong, email us and we&apos;ll fix it.</P>
+        </Box>
+      </div>
     </>
   )
 }

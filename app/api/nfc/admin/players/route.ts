@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { KITS, MAX_STARS, MIN_STARS, type NfcGrade } from '@/lib/nfc/config'
-import { checkSignIns, checkTeam, fixedProblem, POSITIONS, tidyPositions } from '@/lib/nfc/roster'
+import { checkOptOuts, checkTeam, fixedProblem, POSITIONS, tidyPositions } from '@/lib/nfc/roster'
 import { nfcHeld, nfcIsOwner, nfcRoster } from '@/lib/nfc/server'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
@@ -24,18 +24,18 @@ export async function POST(request: Request) {
   if (grade !== 'mens' && grade !== 'womens') return bad('Unknown grade.')
   const [everyone, held] = await Promise.all([nfcRoster(grade), nfcHeld(grade)])
 
-  if (b.action === 'signed-in') {
+  if (b.action === 'opt-out') {
     const p = everyone.find(x => x.id === b.id)
     if (!p) return bad('That player is no longer here. Reload the page.')
-    const { error } = await db.from('nfc_players').update({ signed_in: b.value === true }).eq('id', p.id)
+    const { error } = await db.from('nfc_players').update({ signed_in: b.value !== true }).eq('id', p.id)
     return error ? bad(error.message, 500) : ok()
   }
 
-  if (b.action === 'check-sign-ins' || b.action === 'save-sign-ins') {
-    const check = checkSignIns(String(b.list ?? ''), everyone)
-    if (b.action === 'check-sign-ins') return ok({ check })
-    if (!check.rows.length) return bad('Nobody new to sign in.')
-    const { error } = await db.from('nfc_players').update({ signed_in: true }).in('id', check.rows.map(p => p.id))
+  if (b.action === 'check-opt-outs' || b.action === 'save-opt-outs') {
+    const check = checkOptOuts(String(b.list ?? ''), everyone)
+    if (b.action === 'check-opt-outs') return ok({ check })
+    if (!check.rows.length) return bad('Nobody new to opt out.')
+    const { error } = await db.from('nfc_players').update({ signed_in: false }).in('id', check.rows.map(p => p.id))
     return error ? bad(error.message, 500) : ok({ saved: check.rows.length })
   }
 
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     if (!full_name) return bad('Enter the name.')
     if (!positions.length) return bad(`Choose at least one position: ${POSITIONS.join(', ')}.`)
     if (!Number.isInteger(stars) || stars < MIN_STARS || stars > MAX_STARS) return bad(`Stars must be ${MIN_STARS} to ${MAX_STARS}.`)
-    const values = { full_name, association, team, positions, stars, named_2027: b.named === true, signed_in: b.signed_in === true, active: b.active !== false }
+    const values = { full_name, association, team, positions, stars, named_2027: b.named === true, signed_in: b.signed_in !== false, active: b.active !== false }
     const old = b.id ? everyone.find(p => p.id === b.id) : null
     if (b.id && !old) return bad('That player is no longer here. Reload the page.')
     const fixed = old && fixedProblem(old, values, held[old.id] ?? 0)

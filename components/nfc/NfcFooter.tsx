@@ -2,7 +2,7 @@ export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
   const cols: [string, [string, string][]][] = [
     ['Play', [['Home', '/nfc'], ['My squad', '/nfc/team'], ['Players', '/nfc/players'], ['Ladders', '/nfc/ladder'], ['Records', '/nfc/records'], ['Rules', '/nfc/rules']]],
     ['Account', [...(loggedIn ? [['Change password', '/nfc/reset-password']] : [['Join', '/nfc/join'], ['Log in', '/nfc/login']]) as [string, string][],
-      ['Contact', 'mailto:info@grassrootsfantasy.co.nz'], ['All leagues', '/leagues']]],
+      ['Contact', 'mailto:info@grassrootsfantasy.co.nz'], ['Player opt out', '/nfc/rules#players'], ['All leagues', '/leagues']]],
   ]
   return (
     <footer className="nfc nfc-foot">
