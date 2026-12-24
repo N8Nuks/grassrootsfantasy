@@ -4,7 +4,6 @@ import NfcAvatar from '@/components/nfc/NfcAvatar'
 import Sponsors from '@/components/nfc/Sponsors'
 import { showPoints, standings } from '@/lib/nfc/scoring'
 import { nfcDays, nfcGames, nfcCaptains, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
-import { HIGH_SCORE_DAYS } from '@/lib/nfc/sponsors'
 import { dayName } from '@/lib/nfc/window'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -28,9 +27,8 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
   const table = standings(lineups, games, captains)
   const started = days.filter(d => games.some(g => g.day === d.day))
 
-  // The prize for the best single day, over the first three days
-  const early = table.map(r => ({ user_id: r.user_id, best: Math.max(...r.days.slice(0, HIGH_SCORE_DAYS)) }))
-  const highScore = Math.max(0, ...early.map(r => r.best))
+  // The prize for the best single day. Teams that tie all win it.
+  const highScore = Math.max(0, ...table.map(r => r.best))
 
   const groups = new Map<string, typeof table>()
   for (const r of table) {
@@ -70,7 +68,7 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
           {highScore > 0 && (
             <p style={{ ...lead, marginBottom: 0 }}>
               <span className="nfc-narrow" style={{ color: 'var(--nfc-gold)', fontSize: '18px', display: 'block' }}>All Time High Score</span>
-              <b>{showPoints(highScore)}</b>, {early.filter(r => r.best === highScore).map(r => managers.get(r.user_id)!.team_name).join(', ')}
+              <b>{showPoints(highScore)}</b>, {table.filter(r => r.best === highScore).map(r => managers.get(r.user_id)!.team_name).join(', ')}
             </p>
           )}
         </section>
