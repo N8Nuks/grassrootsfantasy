@@ -6,6 +6,7 @@ const LINKS = [
   { label: 'My squad', href: '/nfc/team' },
   { label: 'Players', href: '/nfc/players' },
   { label: 'Ladders', href: '/nfc/ladder' },
+  { label: 'Records', href: '/nfc/records' },
   { label: 'Rules', href: '/nfc/rules' },
 ]
 

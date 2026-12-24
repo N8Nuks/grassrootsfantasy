@@ -25,6 +25,8 @@ export default function Register() {
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [grades, setGrades] = useState<('mens'|'womens')[]>(['womens', 'mens'])
+  // Signed in with no NFSPL team yet (an NFC account): same form, no email or password
+  const [hasAccount, setHasAccount] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [packQueue, setPackQueue] = useState<PackQueueItem[]>([])
@@ -35,8 +37,11 @@ export default function Register() {
   // Already signed in (e.g. refreshed mid-reveal)? Go to the team — cards are safe.
   useEffect(() => {
     const supabase = createClient()
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) window.location.href = '/team'
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return
+      const { data: own, error: ownError } = await supabase.from('profiles').select('id').eq('id', data.user.id).maybeSingle()
+      if (!own && !ownError) setHasAccount(true)
+      else window.location.href = '/team'
     })
     // Card style follows the site setting so reveals match the rest of the app
     supabase.from('site_settings').select('value').eq('key', 'card_style').maybeSingle()
@@ -61,13 +66,13 @@ export default function Register() {
 
   async function handleRegister() {
     setError('')
-    if (!email || !password || !teamName || !clubCode) {
-      setError('Email, password, team name, and club are required.')
+    if ((!hasAccount && (!email || !password)) || !teamName || !clubCode) {
+      setError(hasAccount ? 'Team name and club are required.' : 'Email, password, team name, and club are required.')
       return
     }
     /* One password field meant a typo became the password, and nobody found
        out until they tried to log in. */
-    if (password !== confirmPassword) {
+    if (!hasAccount && password !== confirmPassword) {
       setError('Those passwords don\u2019t match. Check both and try again.')
       return
     }
@@ -96,11 +101,13 @@ export default function Register() {
       return
     }
 
-    const { data: auth, error: authError } = await supabase.auth.signUp({ email, password })
-    if (authError || !auth.user) {
-      setError(authError?.message || 'Could not create account.')
-      setBusy(false)
-      return
+    if (!hasAccount) {
+      const { data: auth, error: authError } = await supabase.auth.signUp({ email, password })
+      if (authError || !auth.user) {
+        setError(authError?.message || 'Could not create account.')
+        setBusy(false)
+        return
+      }
     }
 
     /* The profile is written by the server, which re-checks the team name
@@ -208,6 +215,7 @@ export default function Register() {
           </div>
 
           <div className="flex flex-col gap-4">
+            {!hasAccount && <>
             <div>
               <label className={label}>Email *</label>
               <input className={field} style={fieldStyle} type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
@@ -220,6 +228,7 @@ export default function Register() {
               <label className={label}>Confirm password *</label>
               <input className={field} style={fieldStyle} type="password" autoComplete="new-password" placeholder="Same again" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} />
             </div>
+            </>}
             <div>
               <label className={label}>Team name *</label>
               <input className={field} style={fieldStyle} type="text" autoComplete="off" placeholder="The name on the ladder" value={teamName} onChange={e => setTeamName(e.target.value)} />

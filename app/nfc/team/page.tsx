@@ -13,8 +13,11 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
   if (!user) return (
     <section style={{ padding: '40px 0' }}>
       <h1>My squad</h1>
-      <p style={{ fontSize: '17px', lineHeight: 1.6, margin: '18px 0 22px' }}>Log in to pick your team.</p>
-      <a className="nfc-btn" href="/login">Log in</a>
+      <p style={{ fontSize: '17px', lineHeight: 1.6, margin: '18px 0 22px' }}>Join to pick your team, or log in if you already have a Grassroots Fantasy account.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+        <a className="nfc-btn" href="/nfc/join">Join</a>
+        <a className="nfc-btn nfc-btn-quiet" href="/nfc/login">Log in</a>
+      </div>
     </section>
   )
 

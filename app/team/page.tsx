@@ -1,6 +1,9 @@
+import { redirect } from 'next/navigation'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { createClient } from '@/lib/supabase/server'
+import { NFC_PUBLIC } from '@/lib/nfc/config'
+import { nfcManager } from '@/lib/nfc/server'
 import { theme, type Grade } from '@/lib/clubhouse'
 import TeamClient, { TeamCard } from './TeamClient'
 import ManagerNotices from '@/components/ManagerNotices'
@@ -16,7 +19,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ g
 
   // Batch 1 — independent queries fired together
   const [
-    { data: profile },
+    { data: profile, error: profileError },
     { data: clubRows },
     { data: styleRow },
     { data: cards },
@@ -46,6 +49,10 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ g
     supabase.from('cards').select('id', { count: 'exact', head: true })
       .eq('owner_id', user!.id).eq('grade', grade).eq('source', 't2'),
   ])
+
+  // No NFSPL team, but entered in the NFC: that is their league. PGRST116 is
+  // "no row"; any other error is a hiccup and must not move anyone.
+  if (NFC_PUBLIC && !profile && profileError?.code === 'PGRST116' && await nfcManager(user!.id).catch(() => null)) redirect('/nfc/team')
 
   const prof = profile as unknown as {
     team_name: string; site_theme?: string; club_id: string | null

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import { NFC_PUBLIC, RESET_FROM } from '@/lib/nfc/config'
 import { createClient } from '@/lib/supabase/client'
 
 const COBALT = '#2456E6'
@@ -22,6 +23,14 @@ export default function ResetPassword() {
   const [done, setDone] = useState(false)
 
   useEffect(() => {
+    // Asked for from the NFC: that league has its own page for this
+    let from: string | null = null
+    try { from = localStorage.getItem(RESET_FROM) } catch { /* ignore */ }
+    if (from === 'nfc') {
+      window.location.replace(`/nfc/reset-password${window.location.search}${window.location.hash}`)
+      return
+    }
+
     const supabase = createClient()
 
     /* The reset email carries a token_hash. Verifying it here signs the user
@@ -56,7 +65,11 @@ export default function ResetPassword() {
     setLoading(false)
     if (err) { setError(err.message); return }
     setDone(true)
-    setTimeout(() => router.push('/team'), 2500)
+    // An account with no NFSPL team plays in the NFC
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data: own, error: ownError } = user ? await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle() : { data: null, error: true }
+    const home = NFC_PUBLIC && !own && !ownError ? '/nfc/team' : '/team'
+    setTimeout(() => router.push(home), 2500)
   }
 
   return (

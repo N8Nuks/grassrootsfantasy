@@ -27,7 +27,7 @@ export default async function NfcHome() {
           Pick your team from the best players in the country. 18 to 21 February 2027, Rosedale Park, North Harbour.
         </p>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a className="nfc-btn" href="/nfc/team">{squad ? 'Go to my squad' : 'Pick your squad'}</a>
+          <a className="nfc-btn" href={user ? '/nfc/team' : '/nfc/join'}>{squad ? 'Go to my squad' : 'Pick your squad'}</a>
           <a className="nfc-btn nfc-btn-quiet" href="/nfc/players">See the players</a>
         </div>
         {days > 0 && <p className="nfc-narrow" style={{ fontSize: '20px', marginTop: '22px' }}>{days} {days === 1 ? 'day' : 'days'} to go</p>}
@@ -57,6 +57,14 @@ export default async function NfcHome() {
           ))}
         </ol>
         <p style={{ marginTop: '20px' }}><a href="/nfc/rules" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>Read the full rules</a></p>
+      </section>
+
+      <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px' }}>
+        <h2 style={{ marginBottom: '10px' }}>NFC records</h2>
+        <p style={{ fontSize: '16px', lineHeight: 1.6, color: '#dfe7f8', maxWidth: '62ch', marginBottom: '18px' }}>
+          The top 10 in hits, home runs, strikeouts and more, for whole careers and for a single championship.
+        </p>
+        <a className="nfc-btn nfc-btn-quiet" href="/nfc/records">See the records</a>
       </section>
 
       <section className="nfc-panel" style={{ padding: '26px 22px' }}>

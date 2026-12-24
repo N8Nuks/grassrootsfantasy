@@ -1,36 +1,40 @@
 import type { Metadata } from 'next'
-import Nav from '@/components/Nav'
-import Footer from '@/components/Footer'
-import NfcNav from '@/components/nfc/NfcNav'
+import NfcFooter from '@/components/nfc/NfcFooter'
+import NfcHeader from '@/components/nfc/NfcHeader'
 import { NFC_PUBLIC } from '@/lib/nfc/config'
 import { nfcGate, nfcIsOwner } from '@/lib/nfc/server'
 import './nfc.css'
 
 export const dynamic = 'force-dynamic'
+const title = 'Grassroots Fantasy SNZ NFC 2027'
+const description = 'Pick 16 players and spend 100 stars. Fantasy softball for the National Fastpitch Championship, 18 to 21 February 2027.'
 export const metadata: Metadata = {
-  title: 'NFC 2027 — Grassroots Fantasy',
+  title, description,
+  applicationName: 'GF SNZ NFC',
+  manifest: '/nfc/manifest.json',   // its own home-screen app, opening at the NFC
+  appleWebApp: { capable: true, title: 'GF SNZ NFC', statusBarStyle: 'black-translucent' },
+  openGraph: { title, description, url: 'https://www.grassrootsfantasy.co.nz/nfc', siteName: 'Grassroots Fantasy', locale: 'en_NZ', type: 'website' },
   robots: NFC_PUBLIC ? undefined : { index: false, follow: false },
 }
 
 export default async function NfcLayout({ children }: { children: React.ReactNode }) {
-  await nfcGate()
+  const { user } = await nfcGate()
   const owner = await nfcIsOwner()
   return (
     <>
-      <Nav />
       <main className="nfc">
         <div className="nfc-sky" aria-hidden="true" />
-        <div className="nfc-wrap" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 78px)', paddingBottom: '72px' }}>
+        <NfcHeader loggedIn={!!user} admin={owner} />
+        <div className="nfc-wrap" style={{ paddingTop: '8px', paddingBottom: '72px' }}>
           {!NFC_PUBLIC && (
-            <p style={{ fontSize: '13px', fontWeight: 800, color: '#171204', background: '#ffd84a', borderRadius: '8px', padding: '7px 12px', marginBottom: '8px' }}>
-              Hidden preview. Only admins can see this section.
+            <p style={{ fontSize: '14px', fontWeight: 800, color: '#171204', background: '#ffd84a', borderRadius: '8px', padding: '7px 12px' }}>
+              Hidden preview. Only admins can see this league.
             </p>
           )}
-          <NfcNav admin={owner} />
           {children}
         </div>
       </main>
-      <Footer />
+      <NfcFooter loggedIn={!!user} />
     </>
   )
 }

@@ -7,7 +7,7 @@
    worker is sticky: it keeps serving its cached copy until a new one replaces
    it, so a stale worker can outlive a deploy. The version is what forces the
    old caches out. */
-const VERSION = 'gf-v8.19.17'
+const VERSION = 'gf-v8.20.0'
 const STATIC = `${VERSION}-static`
 const IMAGES = `${VERSION}-img`
 const PAGES = `${VERSION}-pages`
@@ -18,6 +18,7 @@ const OFFLINE = '/offline.html'
 const LIVE = [
   '/api/', '/auth/', '/admin',
   '/team', '/ladder', '/matchups', '/leaders', '/analytics',
+  '/nfc', '/leagues',
   '/login', '/register', '/reset-password', '/forgot-password',
 ]
 const isLive = (path) => LIVE.some(p => path.startsWith(p))

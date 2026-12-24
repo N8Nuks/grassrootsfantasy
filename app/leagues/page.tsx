@@ -1,7 +1,10 @@
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import { NFC_PUBLIC } from '@/lib/nfc/config'
+import { nfcAccess } from '@/lib/nfc/server'
 
-export default function Leagues() {
+export default async function Leagues() {
+  const { allowed: showNfc } = await nfcAccess()   // admins only until release
   return (
     <main className="min-h-screen w-full flex flex-col" style={{ background: '#141210' }}>
       <Nav />
@@ -53,8 +56,8 @@ export default function Leagues() {
         <div className="w-full grid gap-6 sm:gap-8 sm:grid-cols-2" style={{ maxWidth: '900px', marginLeft: 'auto', marginRight: 'auto' }}>
 
           {/* NFS League — live */}
-          <div className="group relative rounded-[2rem] p-7 sm:p-10 flex flex-col items-center gap-5 text-center transition-all hover:scale-[1.01] sm:col-span-2"
-            style={{ background: 'linear-gradient(160deg, #10214D 0%, #141210 100%)', border: '2px solid #E8C15A70', boxShadow: '0 0 40px #E8C15A20', paddingTop: "40px" }}>
+          <div className={`group relative rounded-[2rem] p-7 sm:p-10 flex flex-col items-center gap-5 text-center transition-all hover:scale-[1.01] ${showNfc ? '' : 'sm:col-span-2'}`}
+            style={{ background: 'linear-gradient(160deg, #10214D 0%, #141210 100%)', border: '2px solid #E8C15A70', boxShadow: '0 0 40px #E8C15A20', padding: '40px 24px 28px' }}>
             <div className="flex items-center justify-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full animate-pulse" style={{ background: '#2D9E4E' }} />
               <span className="text-[10px] font-black uppercase tracking-[0.25em]" style={{ color: '#E8C15A', lineHeight: "1.6" }}>Now Live · Men&apos;s &amp; Women&apos;s</span>
@@ -66,14 +69,34 @@ export default function Leagues() {
               The Northern Fastpitch Series, endorsed by the Auckland Softball Association. Collect the players, build your lineup, and play along every weekend — free, in both grades.
             </p>
             <a href="/nfs" className="w-full text-center text-base font-black uppercase tracking-widest rounded-full transition-all hover:scale-[1.02]"
-              style={{ color: '#0D0D0F', background: '#E8C15A', padding: "20px 24px", maxWidth: '420px', boxShadow: '0 0 26px #E8C15A45' }}>
+              style={{ color: '#0D0D0F', background: '#E8C15A', padding: "20px 24px", maxWidth: '420px', marginTop: 'auto', boxShadow: '0 0 26px #E8C15A45' }}>
               Enter the NFSPL
             </a>
           </div>
 
+          {/* SNZ NFC — its own league, home page and sign-up */}
+          {showNfc && (
+            <div className="group relative overflow-hidden rounded-[2rem] p-7 sm:p-10 flex flex-col items-center gap-5 text-center transition-all hover:scale-[1.01]"
+              style={{ background: "linear-gradient(180deg, #050a16b0 0%, #050a16f0 60%), url('/nfc/night.webp') center 22% / cover, #050a16", border: '2px solid #FFD84A70', boxShadow: '0 0 40px #FFD84A20', padding: '40px 24px 28px' }}>
+              <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#FFD84A', lineHeight: '1.6' }}>
+                {NFC_PUBLIC ? <>18–21 Feb 2027 · Men&apos;s &amp; Women&apos;s</> : 'Hidden · Only admins see this'}
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black text-[#F5F1E8] leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
+                SNZ NFC
+              </h2>
+              <p className="text-sm sm:text-base text-[#F5F1E8]/80 leading-relaxed" style={{ maxWidth: '520px' }}>
+                The National Fastpitch Championship. Pick 16 players, spend 100 stars, and play all four days at Rosedale Park.
+              </p>
+              <a href="/nfc" className="w-full text-center text-base font-black uppercase tracking-widest rounded-full transition-all hover:scale-[1.02]"
+                style={{ color: '#171204', background: '#FFD84A', padding: '20px 24px', maxWidth: '420px', marginTop: 'auto', boxShadow: '0 0 26px #FFD84A45' }}>
+                Enter the SNZ NFC
+              </a>
+            </div>
+          )}
+
           {/* Your competition — invitation */}
           <div className="relative rounded-[2rem] p-7 sm:p-10 flex flex-col items-center gap-5 text-center sm:col-span-2"
-            style={{ background: '#18151080', border: '1px dashed #F5F1E830', paddingTop: "40px" }}>
+            style={{ background: '#18151080', border: '1px dashed #F5F1E830', padding: '40px 24px 28px' }}>
             <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F5F1E8]/50" style={{ lineHeight: "1.6" }}>Coming Soon</span>
             <h2 className="text-2xl sm:text-3xl font-black text-[#F5F1E8]/80 leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
               Your competition here

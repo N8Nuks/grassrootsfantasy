@@ -5,6 +5,9 @@
    route all check). To release the section, set it to true and deploy. */
 export const NFC_PUBLIC = false
 
+/* Set in the browser when a reset link is asked for from the NFC */
+export const RESET_FROM = 'gf-reset-from'
+
 export const isNfcPath = (path: string) =>
   path === '/nfc' || path.startsWith('/nfc/') || path.startsWith('/api/nfc/')
 

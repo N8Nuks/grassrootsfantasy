@@ -8,7 +8,7 @@ type BeforeInstallPromptEvent = Event & {
 }
 
 /* Pages where the prompt would sit on top of someone mid-signup */
-const QUIET_PATHS = ['/register', '/login']
+const QUIET_PATHS = ['/register', '/login', '/nfc/join', '/nfc/login', '/nfc/forgot-password', '/nfc/reset-password']
 
 export default function InstallPrompt() {
   const pathname = usePathname()

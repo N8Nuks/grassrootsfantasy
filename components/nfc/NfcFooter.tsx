@@ -1,0 +1,29 @@
+export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
+  const cols: [string, [string, string][]][] = [
+    ['Play', [['Home', '/nfc'], ['My squad', '/nfc/team'], ['Players', '/nfc/players'], ['Ladders', '/nfc/ladder'], ['Records', '/nfc/records'], ['Rules', '/nfc/rules']]],
+    ['Account', [...(loggedIn ? [['Change password', '/nfc/reset-password']] : [['Join', '/nfc/join'], ['Log in', '/nfc/login']]) as [string, string][],
+      ['Contact', 'mailto:info@grassrootsfantasy.co.nz'], ['All leagues', '/leagues']]],
+  ]
+  return (
+    <footer className="nfc nfc-foot">
+      <div className="nfc-wrap">
+        <div className="nfc-foot-cols">
+          <div>
+            <p className="nfc-wide" style={{ fontSize: '19px' }}>SNZ NFC 2027</p>
+            <p style={{ marginTop: '10px', fontSize: '14px', lineHeight: 1.6, color: 'var(--nfc-dim)' }}>18 to 21 February 2027<br />Rosedale Park, North Harbour</p>
+          </div>
+          {cols.map(([title, links]) => (
+            <nav key={title} aria-label={title}>
+              <p className="nfc-narrow" style={{ fontSize: '17px', color: 'var(--nfc-gold)', marginBottom: '4px' }}>{title}</p>
+              {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+            </nav>
+          ))}
+        </div>
+        <div className="nfc-foot-base">
+          <a href="https://blackdiamondlabs.co.nz" target="_blank" rel="noopener noreferrer">Platform delivered by Black Diamond Labs Ltd</a>
+          <a href="https://instagram.com/grassrootsfantasy" target="_blank" rel="noopener noreferrer">@grassrootsfantasy</a>
+        </div>
+      </div>
+    </footer>
+  )
+}
