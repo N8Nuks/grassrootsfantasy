@@ -17,7 +17,7 @@ export const MAX_STARS = 10
 
 export type SlotDef = { slot: string; label: string; need: Pos | null; live: boolean }
 
-/* 16 spots: 11 live, 5 bench in order. need = null means any position. */
+/* 16 spots: 11 on the field, 5 on the bench. All 16 score. need = null means any position. */
 export const SLOTS: SlotDef[] = [
   { slot: 'P1', label: 'P', need: 'P', live: true },
   { slot: 'P2', label: 'P', need: 'P', live: true },
@@ -30,11 +30,11 @@ export const SLOTS: SlotDef[] = [
   { slot: 'OF2', label: 'OF', need: 'OF', live: true },
   { slot: 'OF3', label: 'OF', need: 'OF', live: true },
   { slot: 'DP', label: 'DP', need: null, live: true },
-  { slot: 'BN1', label: 'Bench 1', need: null, live: false },
-  { slot: 'BN2', label: 'Bench 2', need: null, live: false },
-  { slot: 'BN3', label: 'Bench 3', need: null, live: false },
-  { slot: 'BN4', label: 'Bench 4', need: null, live: false },
-  { slot: 'BN5', label: 'Bench 5', need: null, live: false },
+  { slot: 'BN1', label: 'Bench', need: null, live: false },
+  { slot: 'BN2', label: 'Bench', need: null, live: false },
+  { slot: 'BN3', label: 'Bench', need: null, live: false },
+  { slot: 'BN4', label: 'Bench', need: null, live: false },
+  { slot: 'BN5', label: 'Bench', need: null, live: false },
 ]
 
 /* Card colours come from the association, never from the star value. */

@@ -1,5 +1,5 @@
 import { SLOTS } from './config'
-import { eligible, type NfcPlayer, type Squad } from './squad'
+import type { Squad } from './squad'
 
 /* NFC scoring. Every player scores everything they do, whatever spot they are
    in (Nate, 24 Dec 2026). Pure functions: scores are worked out from the loaded
@@ -29,37 +29,17 @@ export function gamePoints(line: StatLine): number {
 
 export const showPoints = (hundredths: number) => String(Math.round(hundredths) / 100)
 
-export type SlotScore = { slot: string; playerId: string; points: number; covers: { playerId: string; points: number }[] }
+export type SlotScore = { slot: string; playerId: string; points: number; games: number }
 
-/* A squad's score for one day. Teams play two or three games a day, so cover is
-   worked out game by game: when a starter's team plays its first game without
-   them, the first bench player who fits the spot and played in their own team's
-   first game that day comes in, and so on for the second and third. A bench
-   player covers one spot at a time. */
-export function scoreDay(squad: Squad, games: NfcGame[], byId: Map<string, NfcPlayer>): { total: number; slots: SlotScore[] } {
-  const ofTeam = new Map<string, NfcGame[]>()
-  for (const g of [...games].sort((a, b) => a.game_no - b.game_no)) {
-    for (const t of [g.team_a, g.team_b]) ofTeam.set(t, [...(ofTeam.get(t) ?? []), g])
-  }
-  const gamesOf = (id: string) => ofTeam.get(byId.get(id)?.team ?? '') ?? []
-  const bench = SLOTS.filter(s => !s.live).map(s => squad[s.slot]).filter(Boolean)
-  const busy = new Set<string>()   // "game number|bench player"
-  const slots: SlotScore[] = []
-  for (const s of SLOTS.filter(x => x.live)) {
+/* A squad's score for one day: every point all 16 players score, in every game
+   they play that day (Nate, 24 Dec 2026). A game a player misses adds nothing,
+   and nobody covers for them. */
+export function scoreDay(squad: Squad, games: NfcGame[]): { total: number; slots: SlotScore[] } {
+  const slots = SLOTS.filter(s => squad[s.slot]).map(s => {
     const id = squad[s.slot]
-    if (!id) continue
-    const row: SlotScore = { slot: s.slot, playerId: id, points: 0, covers: [] }
-    gamesOf(id).forEach((g, n) => {
-      if (g.lines[id]) { row.points += gamePoints(g.lines[id]); return }
-      const sub = bench.find(b => !busy.has(`${n}|${b}`) && eligible(s.slot, byId.get(b)?.positions ?? []) && gamesOf(b)[n]?.lines[b])
-      if (!sub) return
-      busy.add(`${n}|${sub}`)
-      const points = gamePoints(gamesOf(sub)[n].lines[sub])
-      row.points += points
-      row.covers.push({ playerId: sub, points })
-    })
-    slots.push(row)
-  }
+    const lines = games.flatMap(g => g.lines[id] ?? [])
+    return { slot: s.slot, playerId: id, points: lines.reduce((n, l) => n + gamePoints(l), 0), games: lines.length }
+  })
   return { total: slots.reduce((t, r) => t + r.points, 0), slots }
 }
 
@@ -72,13 +52,13 @@ export const lineupFor = <T extends { day: number }>(lineups: T[], day: number):
 export type Standing = { user_id: string; total: number; days: number[]; best: number; stars: number; rank: number }
 
 /* Overall ladder. A tie goes to the higher single day, then to fewer stars. */
-export function standings(lineups: Lineup[], games: NfcGame[], byId: Map<string, NfcPlayer>): Standing[] {
+export function standings(lineups: Lineup[], games: NfcGame[]): Standing[] {
   const byUser = new Map<string, Lineup[]>()
   for (const l of lineups) byUser.set(l.user_id, [...(byUser.get(l.user_id) ?? []), l])
   const rows = [...byUser].map(([user_id, own]) => {
     const days = [1, 2, 3, 4].map(d => {
       const l = lineupFor(own, d)
-      return l ? scoreDay(l.squad, games.filter(g => g.day === d), byId).total : 0
+      return l ? scoreDay(l.squad, games.filter(g => g.day === d)).total : 0
     })
     return { user_id, days, total: days.reduce((a, b) => a + b, 0), best: Math.max(...days), stars: lineupFor(own, 4)!.stars, rank: 0 }
   })

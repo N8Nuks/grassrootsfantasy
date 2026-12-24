@@ -3,9 +3,9 @@ import { KITS, TOURNAMENT_START } from '@/lib/nfc/config'
 import { nfcGate, nfcDraft, nfcPlayers } from '@/lib/nfc/server'
 
 const STEPS = [
-  ['Pick 16', '11 on the field and 5 on the bench. Pitchers, a catcher, infielders, outfielders and a DP.'],
+  ['Pick 16', '11 on the field and 5 on the bench. All 16 score, in every game they play.'],
   ['Spend 100 stars', 'Every player costs 5 to 10 stars. Take the big names, but leave enough to fill all 16 spots.'],
-  ['Change it nightly', 'Swap your bench in every night. Make one transfer on Thursday night and one on Friday night.'],
+  ['Make your moves', 'Bring in up to two new players on Thursday night and one more on Friday night. Then your team is locked.'],
 ]
 
 export default async function NfcHome() {

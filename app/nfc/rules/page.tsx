@@ -21,15 +21,11 @@ export default async function NfcRules() {
       <Box title="Your squad">
         <P>Pick 16 players for {STAR_CAP} stars or less. Every player costs 5 to 10 stars, and the price stays the same all tournament.</P>
         <P>You need all 16 spots filled to confirm your team.</P>
-        <P>On the field: two pitchers, a catcher, four infielders, three outfielders and a DP who can be any position. On the bench: five players, in the order you want them used.</P>
-      </Box>
-
-      <Box title="Your bench">
-        <P>If one of your 11 sits out a game, your bench covers. The first bench player who can play that spot, and who played in their own team&apos;s game at that stage of the day, scores instead.</P>
-        <P>First game covers first game, second covers second. If nobody can cover, that spot scores nothing for that game.</P>
+        <P>On the field: two pitchers, a catcher, four infielders, three outfielders and a DP who can be any position. On the bench: five players from any position.</P>
       </Box>
 
       <Box title="Points">
+        <P>All 16 of your players score, including your bench. Every point they make in every game that day goes to your team. If a player misses a game, they just don&apos;t score in that one.</P>
         <P>Every player scores everything they do. A pitcher who bats scores for both, and so does an outfielder who pitches.</P>
         <P>Every game counts the same, from Thursday morning to the finals. A player can&apos;t score below zero in a game.</P>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px 32px', marginTop: '14px' }}>
@@ -38,10 +34,11 @@ export default async function NfcRules() {
         </div>
       </Box>
 
-      <Box title="Changes each night">
-        <P>Squads lock at first pitch on Thursday. After each day&apos;s last game you can swap players between your bench and your 11, until first pitch the next morning.</P>
-        <P>On Thursday night and Friday night you can also make one transfer: one player out, one in, still within {STAR_CAP} stars.</P>
-        <P>If you make no changes, your team carries on as it is.</P>
+      <Box title="Transfers">
+        <P>Squads lock at first pitch on Thursday.</P>
+        <P>You can make up to two transfers on Thursday night and one on Friday night. Each transfer is one player out and one in, still within {STAR_CAP} stars.</P>
+        <P>Transfers open after the day&apos;s last game and close at first pitch the next morning.</P>
+        <P>After Friday night your team is locked. If you make no changes, your team carries on as it is.</P>
         <P>Missed the start? You can still enter on Thursday or Friday night. You score from the next day.</P>
       </Box>
 

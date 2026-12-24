@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { lineupFor } from '@/lib/nfc/scoring'
 import { nfcAccess, nfcDays, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { squadProblem, starsUsed, type Squad } from '@/lib/nfc/squad'
-import { changeProblem, currentWindow } from '@/lib/nfc/window'
+import { changeProblem, currentWindow, shutReason } from '@/lib/nfc/window'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!isAdmin && !marketOpen) return bad('Team selection is not open yet.', 403)
 
   const win = currentWindow(days, Date.now())
-  if (!win.open) return bad(win.day > 4 ? 'The tournament has finished.' : "Squads are locked until today's last game is over.", 423)
+  if (!win.open) return bad(shutReason(win.day), 423)
 
   // The team this change starts from: the one that played the day before
   const base = lineupFor(lineups, win.day - 1)?.squad ?? null

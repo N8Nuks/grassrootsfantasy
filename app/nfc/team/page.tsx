@@ -1,7 +1,7 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { lineupFor } from '@/lib/nfc/scoring'
 import { nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
-import { canEnter, currentWindow, dayName } from '@/lib/nfc/window'
+import { currentWindow, dayName, shutReason } from '@/lib/nfc/window'
 import EnterForm from './EnterForm'
 import MyPoints from './MyPoints'
 import SquadBuilder from './SquadBuilder'
@@ -32,9 +32,7 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
   const fresh = saved && (!inForce || !win.openedAt || Date.parse(saved.updated_at) > Date.parse(win.openedAt))
   const start = win.open && fresh ? saved.draft : inForce ?? {}
   const shut = !marketOpen && !isAdmin ? 'Team selection is not open yet.'
-    : win.day > 4 ? 'The tournament has finished.'
-    : !win.open ? "Squads are locked. Changes open after today's last game."
-    : !base && !canEnter(win.day) ? 'New teams closed after Friday night.' : null
+    : !win.open ? shutReason(win.day) : null
   return (
     <>
       <header style={{ padding: '30px 0 14px' }}>

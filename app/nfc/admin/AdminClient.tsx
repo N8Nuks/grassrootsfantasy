@@ -62,7 +62,7 @@ export default function AdminClient({ grade, days, games, teams, canReset }: { g
       <section className="nfc-panel" style={box}>
         <h2>Days</h2>
         <p style={{ fontSize: '15px', lineHeight: 1.6, margin: '10px 0 4px', color: '#dfe7f8' }}>
-          Squads lock at first pitch. Press Games finished after the last game to open the overnight changes. Confirm a day once its scores are final.
+          Squads lock at first pitch. Press Games finished after the last game. On Thursday and Friday that opens the transfer window. Confirm a day once its scores are final.
         </p>
         {days.map(d => {
           const n = games.filter(g => g.day === d.day).length
@@ -99,7 +99,7 @@ export default function AdminClient({ grade, days, games, teams, canReset }: { g
       <section className="nfc-panel" style={box}>
         <h2>Load a game</h2>
         <p style={{ fontSize: '15px', lineHeight: 1.6, margin: '10px 0 14px', color: '#dfe7f8' }}>
-          Number the day&apos;s games in the order they start. Loading the same number again replaces that game.
+          Give each of the day&apos;s games its own number. Loading the same number again replaces that game.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
           <label style={label}>Day

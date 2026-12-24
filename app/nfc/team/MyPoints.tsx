@@ -7,7 +7,7 @@ export default function MyPoints({ days, lineups, games, everyone }: { days: Nfc
   const scored = days.flatMap(d => {
     const played = games.filter(g => g.day === d.day)
     const l = lineupFor(lineups, d.day)
-    return played.length && l ? [{ d, ...scoreDay(l.squad, played, byId) }] : []
+    return played.length && l ? [{ d, ...scoreDay(l.squad, played) }] : []
   }).reverse()
   if (!scored.length) return null
   const total = scored.reduce((n, s) => n + s.total, 0)
@@ -24,10 +24,10 @@ export default function MyPoints({ days, lineups, games, everyone }: { days: Nfc
             <tbody>
               {slots.map(s => (
                 <tr key={s.slot}>
-                  <td style={{ width: '44px', color: 'var(--nfc-dim)' }}>{slotDef(s.slot)?.label}</td>
+                  <td style={{ width: '64px', color: 'var(--nfc-dim)' }}>{slotDef(s.slot)?.label}</td>
                   <td>
                     {byId.get(s.playerId)?.name ?? 'Player'}
-                    {s.covers.map((c, k) => <span key={k} style={{ display: 'block', fontSize: '13px', color: 'var(--nfc-gold)' }}>Covered by {byId.get(c.playerId)?.name}: {showPoints(c.points)}</span>)}
+                    <span style={{ display: 'block', fontSize: '13px', color: 'var(--nfc-dim)' }}>{s.games === 0 ? 'No games' : s.games === 1 ? '1 game' : `${s.games} games`}</span>
                   </td>
                   <td>{showPoints(s.points)}</td>
                 </tr>
