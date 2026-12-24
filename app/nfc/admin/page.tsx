@@ -1,12 +1,13 @@
 import { notFound } from 'next/navigation'
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { NFC_PUBLIC } from '@/lib/nfc/config'
-import { nfcDays, nfcEveryone, nfcGames, nfcGate } from '@/lib/nfc/server'
+import { nfcDays, nfcEveryone, nfcGames, nfcGate, nfcIsOwner } from '@/lib/nfc/server'
 import AdminClient from './AdminClient'
 
 export default async function NfcAdmin({ searchParams }: { searchParams: Promise<{ grade?: string }> }) {
   const grade = (await searchParams).grade === 'womens' ? 'womens' : 'mens'
-  if (!(await nfcGate()).isAdmin) notFound()
+  await nfcGate()
+  if (!(await nfcIsOwner())) notFound()
   const [days, games, everyone] = await Promise.all([nfcDays(grade), nfcGames(grade), nfcEveryone(grade)])
   const teams = [...new Set(everyone.map(p => p.team).filter((t): t is string => !!t))].sort()
   return (

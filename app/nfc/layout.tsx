@@ -3,7 +3,7 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import NfcNav from '@/components/nfc/NfcNav'
 import { NFC_PUBLIC } from '@/lib/nfc/config'
-import { nfcGate } from '@/lib/nfc/server'
+import { nfcGate, nfcIsOwner } from '@/lib/nfc/server'
 import './nfc.css'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 }
 
 export default async function NfcLayout({ children }: { children: React.ReactNode }) {
-  const { isAdmin } = await nfcGate()
+  await nfcGate()
+  const owner = await nfcIsOwner()
   return (
     <>
       <Nav />
@@ -25,7 +26,7 @@ export default async function NfcLayout({ children }: { children: React.ReactNod
               Hidden preview. Only admins can see this section.
             </p>
           )}
-          <NfcNav admin={isAdmin} />
+          <NfcNav admin={owner} />
           {children}
         </div>
       </main>

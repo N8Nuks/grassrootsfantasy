@@ -3,16 +3,15 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { NFC_PUBLIC, type NfcGrade } from '@/lib/nfc/config'
 import { parseGame } from '@/lib/nfc/parse'
 import { gamePoints } from '@/lib/nfc/scoring'
-import { nfcAccess, nfcDays, nfcEveryone, nfcGames } from '@/lib/nfc/server'
+import { nfcDays, nfcEveryone, nfcGames, nfcIsOwner } from '@/lib/nfc/server'
 import { dayName } from '@/lib/nfc/window'
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
 const FIRST_PITCH = ['2027-02-18T09:00:00+13:00', '2027-02-19T09:00:00+13:00', '2027-02-20T09:00:00+13:00', '2027-02-21T09:00:00+13:00']
 
-/* Running the tournament: admins only, before and after release */
+/* Running the tournament: the owner's account only, before and after release */
 export async function POST(request: Request) {
-  const { isAdmin } = await nfcAccess()
-  if (!isAdmin) return bad('Not found', 404)
+  if (!(await nfcIsOwner())) return bad('Not found', 404)
   const b = await request.json().catch(() => null) as Record<string, unknown> | null
   const grade = b?.grade as NfcGrade
   if (!b || (grade !== 'mens' && grade !== 'womens')) return bad('Unknown grade.')

@@ -21,6 +21,16 @@ export const nfcAccess = cache(async () => {
   return { user, isAdmin, allowed: NFC_PUBLIC || isAdmin }
 })
 
+/* The NFC Admin page and its actions belong to one account: the owner set in
+   nfc_settings. Other admins can preview the section but never see Admin.
+   No owner set, or any error, means nobody gets in. */
+export const nfcIsOwner = cache(async (): Promise<boolean> => {
+  const { user, isAdmin } = await nfcAccess()
+  if (!user || !isAdmin) return false
+  const { data } = await createAdminClient().from('nfc_settings').select('owner_id').eq('id', 1).maybeSingle()
+  return !!data?.owner_id && data.owner_id === user.id
+})
+
 /* Every NFC page starts with this, so none can render without the check even
    if the proxy or the layout is changed later. */
 export async function nfcGate() {
