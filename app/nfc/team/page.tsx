@@ -1,5 +1,5 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
-import { DAYS, inTeam, type Picks } from '@/lib/nfc/captains'
+import { armbandsAhead, DAYS, inTeam, type Picks } from '@/lib/nfc/captains'
 import { SLOTS } from '@/lib/nfc/config'
 import { lineupFor } from '@/lib/nfc/scoring'
 import { nfcCaptains, nfcDays, nfcDraft, nfcEveryone, nfcGames, nfcGate, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
@@ -67,9 +67,9 @@ export default async function NfcTeam({ searchParams }: { searchParams: Promise<
       <GradeTabs grade={grade} path="/nfc/team" />
       {players.length < SLOTS.length && !inForce   // too few to fill a team yet
         ? <p className="nfc-panel" style={{ padding: '24px 20px', marginTop: '14px', fontSize: '16px' }}>Team selection opens once more {grade === 'mens' ? "men's" : "women's"} teams are named.</p>
-        : <SquadBuilder key={`${grade}-${win.day}-${win.open}`} grade={grade} players={players} draft={start} confirmed={inForce} base={base}
+        : <SquadBuilder key={`${grade}-${win.day}-${win.open}`} grade={grade} players={players} draft={start} confirmed={inForce} base={base} armbands={armbandsAhead(picks, inForce, win.day)}
             day={win.day} lockAt={win.lockAt} lockDay={win.day <= 4 ? dayName(win.day) : ''} readOnly={!!shut} readOnlyNote={shut ?? ''} />}
-      {rows.length > 0 && <Captains key={`${grade}-${JSON.stringify([rows, picks])}`} grade={grade} rows={rows} saved={picks} readOnly={!marketOpen && !isAdmin} />}
+      {rows.length > 0 && <Captains key={`${grade}-${JSON.stringify(rows)}`} grade={grade} rows={rows} saved={picks} readOnly={!marketOpen && !isAdmin} />}
       <MyPoints days={days} lineups={lineups} games={games} everyone={everyone} picks={picks} />
     </>
   )

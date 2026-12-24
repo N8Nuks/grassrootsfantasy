@@ -13,14 +13,26 @@ export type Picks = Partial<Record<number, Pick>>
 export const DAYS = [1, 2, 3, 4] as const
 const TITLE = { c: 'Captain', v: 'Vice Captain' }
 
-/* An armband only counts on a player who is in the team that day, so a transfer
-   out takes the armband with it. */
+/* An armband only counts on a player who is in the team that day */
 export const inTeam = (pick: Pick | undefined, squad: Squad | null | undefined): Pick => {
   const ids = new Set(Object.values(squad ?? {}))
   return { ...(pick?.c && ids.has(pick.c) ? { c: pick.c } : {}), ...(pick?.v && ids.has(pick.v) ? { v: pick.v } : {}) }
 }
 
 export const multiplier = (id: string, pick: Pick) => (pick.c === id ? CAPTAIN : pick.v === id ? VICE : 1)
+
+/* Who still has an armband to use, from this day on, and which: "Friday's Captain".
+   They can't leave the team until it is taken off, so nobody loses a Captain to a
+   transfer without knowing (Nate, 25 Dec 2026). Days already played don't hold anyone. */
+export function armbandsAhead(picks: Picks, squad: Squad | null | undefined, from: number): Record<string, string> {
+  const held: Record<string, string[]> = {}
+  for (const day of DAYS) if (day >= from) for (const band of ['c', 'v'] as const) {
+    const id = inTeam(picks[day], squad)[band]
+    if (id) (held[id] ??= []).push(`${dayName(day)}'s ${TITLE[band]}`)
+  }
+  return Object.fromEntries(Object.entries(held).map(([id, all]) => [id, all.join(' and ')]))
+}
+export const armbandFirst = (name: string, bands: string) => `${name} is ${bands}. Change that in Captain for the Day before you take them out.`
 
 /* Why a player can't take this armband, or null if they can. picks must already
    be through inTeam. */

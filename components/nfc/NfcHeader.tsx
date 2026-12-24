@@ -24,7 +24,7 @@ export default function NfcHeader({ loggedIn, admin }: { loggedIn: boolean; admi
             : <><a href="/nfc/login">Log in</a><a href="/nfc/join" className="gold">Join</a></>}
         </div>
       </header>
-      <div className="nfc-under-nav nfc-wrap"><NfcNav admin={admin} /></div>
+      <div className="nfc-under-head" />
     </>
   )
 }

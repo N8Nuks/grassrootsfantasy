@@ -40,12 +40,13 @@ export default async function NfcRules() {
         <P>Choose a Captain and a Vice Captain for each day. Your Captain scores {CAPTAIN}× everything they make that day, and your Vice Captain {VICE}×.</P>
         <P>In the tournament, each player can be your Captain once and your Vice Captain once, on different days. Pick your days.</P>
         <P>You can choose or change them up to first pitch that day, Sunday included. You can also set all four days ahead.</P>
-        <P>If you transfer a player out, any armband they had for a later day goes with them. If your Captain doesn&apos;t play that day, nobody takes the {CAPTAIN}×.</P>
+        <P>If your Captain doesn&apos;t play that day, nobody takes the {CAPTAIN}×.</P>
       </Box>
 
       <Box title="Transfers">
         <P>Squads lock at first pitch on Thursday.</P>
         <P>You can make up to two transfers on Thursday night and one on Friday night. Each transfer is one player out and one in, still within {STAR_CAP} stars.</P>
+        <P>You can&apos;t transfer out a player who is your Captain or Vice Captain for a day still to come. Take the armband off them first, then make the transfer, so you never lose a Captain by accident.</P>
         <P>Transfers open after the day&apos;s last game and close at first pitch the next morning.</P>
         <P>After Friday night your team is locked. If you make no changes, your team carries on as it is.</P>
         <P>Missed the start? You can still enter on Thursday or Friday night. You score from the next day.</P>

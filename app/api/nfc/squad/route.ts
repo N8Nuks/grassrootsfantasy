@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { armbandFirst, armbandsAhead } from '@/lib/nfc/captains'
 import { lineupFor } from '@/lib/nfc/scoring'
-import { nfcAccess, nfcDays, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
+import { nfcAccess, nfcCaptains, nfcDays, nfcEveryone, nfcLineups, nfcManager, nfcMarketOpen, nfcPlayers } from '@/lib/nfc/server'
 import { squadProblem, starsUsed, type Squad } from '@/lib/nfc/squad'
 import { changeProblem, currentWindow, shutReason } from '@/lib/nfc/window'
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   for (const [slot, id] of Object.entries(raw)) if (typeof id === 'string' && id) squad[slot] = id
   const confirm = body?.confirm === true
 
-  const [manager, marketOpen, days, lineups] = await Promise.all([nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id)])
+  const [manager, marketOpen, days, lineups, captains] = await Promise.all([nfcManager(user.id), nfcMarketOpen(), nfcDays(grade), nfcLineups(grade, user.id), nfcCaptains(grade, user.id)])
   if (!manager) return bad('Enter the NFC first.', 403)
   if (!isAdmin && !marketOpen) return bad('Team selection is not open yet.', 403)
 
@@ -37,6 +38,14 @@ export async function POST(request: Request) {
   const byId = new Map((await nfcPlayers(grade, isAdmin, base ? Object.values(base) : [])).map(p => [p.id, p]))
   const problem = squadProblem(squad, byId, confirm) ?? (confirm ? changeProblem(squad, base, win.day) : null)
   if (problem) return bad(problem)
+
+  // Nobody leaves a confirmed team while they have an armband still to use
+  if (confirm) {
+    const staying = new Set(Object.values(squad))
+    const held = armbandsAhead(captains.get(user.id) ?? {}, lineupFor(lineups, win.day)?.squad, win.day)
+    const out = Object.keys(held).find(id => !staying.has(id))
+    if (out) return bad(armbandFirst((await nfcEveryone(grade)).find(p => p.id === out)?.name ?? 'That player', held[out]))
+  }
 
   const db = createAdminClient()
   const now = new Date().toISOString()

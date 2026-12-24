@@ -1,6 +1,6 @@
 /* GF NFC — night game look. Everything is scoped under .nfc so nothing here
    can touch the NFSPL pages. */
-.nfc { --nfc-ink: #f4f7ff; --nfc-dim: #b3c0da; --nfc-gold: #ffd84a; --nfc-line: #ffffff1f; --nfc-panel: #0b1326e0;
+.nfc { --nfc-top: calc(env(safe-area-inset-top, 0px) + 109px); --nfc-ink: #f4f7ff; --nfc-dim: #b3c0da; --nfc-gold: #ffd84a; --nfc-line: #ffffff1f; --nfc-panel: #0b1326e0;
   min-height: 100vh; background: #050a16; color: var(--nfc-ink); position: relative; isolation: isolate; }
 .nfc-sky { position: absolute; inset: 0 0 auto 0; height: 900px; z-index: -1; overflow: hidden; pointer-events: none; }
 .nfc-sky::before { content: ''; position: absolute; inset: 0; background: url('/nfc/night.webp') center 22% / cover no-repeat; opacity: .8; }
@@ -54,7 +54,7 @@
 @media (max-width: 640px) { .nfc-fan .nfc-card { --w: 150px; } .nfc-fan > div + div { margin-left: -64px; } }
 
 /* Squad builder */
-.nfc-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 20; padding: 12px 14px; backdrop-filter: blur(10px); }
+.nfc-bar { position: sticky; top: calc(var(--nfc-top) + 3px); z-index: 20; padding: 12px 14px; backdrop-filter: blur(10px); }
 .nfc-track { height: 8px; border-radius: 99px; background: #ffffff20; overflow: hidden; }
 .nfc-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e9b21c, #ffe88a); transition: width .3s; }
 .nfc-build { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
@@ -92,28 +92,31 @@
 .nfc-tab td:last-child, .nfc-tab th:last-child { text-align: right; font-weight: 900; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nfc * { transition: none !important; } }
 
+#captains { scroll-margin-top: calc(var(--nfc-top) + 13px); }
+
 /* Header and footer: the NFC's own, never the NFSPL's */
-.nfc-head { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px; background: #050a16e8; border-bottom: 1px solid var(--nfc-line); }
+.nfc-head { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px; background: #050a16; border-bottom: 1px solid var(--nfc-line); }
 .nfc-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--nfc-ink); }
 .nfc-brand img { height: 36px; width: auto; }
 .nfc-brand span { display: grid; gap: 3px; }
 .nfc-brand small { font-size: 12px; line-height: 1; font-weight: 800; color: var(--nfc-dim); }
 .nfc-brand b { font-size: 19px; }
-.nfc-head-nav { display: none; }
+/* On a phone the menu is a second row of the header, so it stays put as the page scrolls */
+.nfc-head-nav { order: 1; flex: 1 0 100%; min-width: 0; }
 .nfc-head-acct { display: flex; align-items: center; gap: 6px; flex: none; }
 .nfc-head-acct a, .nfc-head-acct button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border: 0; background: none; cursor: pointer; font-size: 14px; font-weight: 800; color: var(--nfc-ink); }
 .nfc-head-acct a.gold { padding: 0 18px; border-radius: 10px; color: #171204; background: var(--nfc-gold); }
-.nfc-under-nav { padding-top: calc(env(safe-area-inset-top, 0px) + 68px); }
+.nfc-under-head { height: calc(var(--nfc-top) + 7px); }
 /* On a phone the logo is the way home, which leaves room for every other tab */
-.nfc-under-nav .nfc-nav a[href='/nfc'] { display: none; }
-.nfc-under-nav .nfc-nav { justify-content: space-between; }
-.nfc-under-nav .nfc-nav a { padding: 0 10px; }
+.nfc-head-nav .nfc-nav { justify-content: space-between; }
+.nfc-head-nav .nfc-nav a { padding: 0 10px; }
+@media (max-width: 899px) { .nfc-head-nav .nfc-nav a[href='/nfc'] { display: none; } }
 
 /* Records */
 .nfc-recs { display: grid; gap: 10px; align-items: start; margin-top: 14px; }
 .nfc-jump { margin-top: 6px; }
 .nfc-jump a { color: var(--nfc-ink); border: 1px solid var(--nfc-line); margin-right: 6px; }
-.nfc-rec { padding: 18px 16px 6px; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 74px); }
+.nfc-rec { padding: 18px 16px 6px; scroll-margin-top: calc(var(--nfc-top) + 13px); }
 .nfc .nfc-rec h2 { font-size: 23px; font-stretch: 62%; font-weight: 800; letter-spacing: .03em; color: var(--nfc-gold); }
 .nfc-rec .note { font-size: 14px; margin-top: 5px; color: var(--nfc-dim); }
 .nfc-rec ol { list-style: none; margin: 0; padding: 8px 0 0; }
@@ -142,7 +145,7 @@
 .nfc-foot-base a { display: flex; align-items: center; min-height: 40px; font-size: 14px; color: var(--nfc-dim); }
 @media (min-width: 900px) {
   .nfc-head { padding-left: 32px; padding-right: 32px; }
-  .nfc-head-nav { display: block; }
-  .nfc-under-nav { padding-bottom: 0; } .nfc-under-nav .nfc-nav { display: none; }
+  .nfc { --nfc-top: calc(env(safe-area-inset-top, 0px) + 65px); }
+  .nfc-head-nav { order: 0; flex: 0 1 auto; } .nfc-head-nav .nfc-nav a { padding: 0 13px; }
   .nfc-foot-cols { grid-template-columns: 2fr 1fr 1fr; } .nfc-foot-cols > div { grid-column: auto; }
 }

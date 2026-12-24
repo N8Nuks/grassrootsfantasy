@@ -5,6 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import NfcCard, { kitVars } from '@/components/nfc/NfcCard'
 import { kitOf, SLOTS, STAR_CAP, type NfcGrade } from '@/lib/nfc/config'
 import { eligible, emptySlots, maxForSlot, slotDef, starsUsed, type NfcPlayer, type Squad } from '@/lib/nfc/squad'
+import { armbandFirst } from '@/lib/nfc/captains'
 import { splitName } from '@/lib/names'
 import { newPlayers, transfersAllowed } from '@/lib/nfc/window'
 
@@ -20,9 +21,9 @@ const BENCH = SLOTS.filter(s => !s.live)
 const last = (p: NfcPlayer) => splitName(p.name).last || p.name
 const same = (a: Squad, b: Squad | null) => !!b && SLOTS.every(s => (a[s.slot] ?? '') === (b[s.slot] ?? ''))
 
-export default function SquadBuilder({ grade, players, draft, confirmed: initialConfirmed, base, day, lockAt, lockDay, readOnly, readOnlyNote }: {
+export default function SquadBuilder({ grade, players, draft, confirmed: initialConfirmed, base, armbands, day, lockAt, lockDay, readOnly, readOnlyNote }: {
   grade: NfcGrade; players: NfcPlayer[]; draft: Squad; confirmed: Squad | null
-  base: Squad | null; day: number; lockAt: string | null; lockDay: string; readOnly: boolean; readOnlyNote: string
+  base: Squad | null; armbands: Record<string, string>; day: number; lockAt: string | null; lockDay: string; readOnly: boolean; readOnlyNote: string
 }) {
   const router = useRouter()
   const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players])
@@ -44,6 +45,9 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
     return n
   }, [players])
   const tag = (p: NfcPlayer) => ((shared.get(last(p)) ?? 0) > 1 ? `${p.name[0]} ${last(p)}` : last(p))
+
+  // A player with an armband still to use has to give it up before leaving
+  const holds = (id: string | undefined) => (id && armbands[id] && byId.has(id) ? armbandFirst(byId.get(id)!.name, armbands[id]) : null)
 
   const used = starsUsed(squad, byId)
   const empty = emptySlots(squad)
@@ -95,6 +99,8 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
       const other = squad[slot] ? byId.get(squad[slot]) : null
       return other && from !== slot && !eligible(from, other.positions) ? `${tag(other)} can't take ${tag(p)}'s spot.` : null
     }
+    const held = holds(squad[slot])
+    if (held) return held
     if (limited && base && !Object.values(base).includes(p.id)) {
       const rest = { ...squad }
       delete rest[slot]
@@ -116,6 +122,8 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
     change(next)
   }
   function clear(slot: string) {
+    const held = holds(squad[slot])
+    if (held) { setNote(held); setOpen(null); return }
     const next = { ...squad }
     delete next[slot]
     setSel(null); setOpen(null); setNote('')
@@ -180,8 +188,9 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
   }
 
   const selPlayer = sel && squad[sel] ? byId.get(squad[sel]) : null
+  const held = !readOnly && sel ? holds(squad[sel]) : null
   const hint = readOnly ? readOnlyNote
-    : note || (sel ? `${slotDef(sel)?.label}: tap a lit name. Up to ${maxForSlot(sel, squad, byId)} stars.` : 'Tap a spot to fill it. Tap a name to see their card.')
+    : held || note || (sel ? `${slotDef(sel)?.label}: tap a lit name. Up to ${maxForSlot(sel, squad, byId)} stars.` : 'Tap a spot to fill it. Tap a name to see their card.')
   // From a card: the first empty spot this player fits, live spots first
   const openSlot = open ? empty.find(s => !blocked(open, s.slot)) : null
 
@@ -209,8 +218,9 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', minHeight: '52px' }}>
-        <p role="status" style={{ fontSize: '14px', fontWeight: 800, color: note ? '#ffb3b3' : '#dfe7f8' }}>{hint}</p>
-        {selPlayer && sel && !readOnly && (
+        <p role="status" style={{ fontSize: '14px', fontWeight: 800, color: held || note ? '#ffb3b3' : '#dfe7f8' }}>{hint}</p>
+        {held && <a href="#captains" className="nfc-btn nfc-btn-quiet" style={{ flex: 'none', minHeight: '44px', padding: '0 14px', fontSize: '14px' }}>Captains</a>}
+        {selPlayer && sel && !readOnly && !held && (
           <button type="button" onClick={() => clear(sel)} style={{ flex: 'none', minHeight: '40px', padding: '0 14px', borderRadius: '9px', fontSize: '14px', fontWeight: 800, color: '#ffb3b3', border: '1px solid #ff8c8c', cursor: 'pointer' }}>Take out {tag(selPlayer)}</button>
         )}
       </div>
@@ -282,7 +292,10 @@ export default function SquadBuilder({ grade, players, draft, confirmed: initial
         <div className="nfc-modal" role="dialog" aria-modal="true" aria-label={open.name} onClick={() => setOpen(null)}>
           <div style={{ display: 'grid', justifyItems: 'center', gap: '16px', margin: 'auto' }} onClick={e => e.stopPropagation()}>
             <NfcCard name={open.name} association={open.association} positions={open.positions} stars={open.stars} width={280} />
-            {!readOnly && (slotOf.has(open.id)
+            {!readOnly && holds(open.id) && slotOf.has(open.id) && <p style={{ maxWidth: '300px', textAlign: 'center', fontSize: '15px', lineHeight: 1.5 }}>{holds(open.id)}</p>}
+            {!readOnly && (slotOf.has(open.id) && holds(open.id)
+              ? <a href="#captains" className="nfc-btn" onClick={() => setOpen(null)}>Go to Captains</a>
+              : slotOf.has(open.id)
               ? <button type="button" className="nfc-btn" onClick={() => clear(slotOf.get(open.id)!)}>Take out of squad</button>
               : <button type="button" className="nfc-btn" disabled={!openSlot} onClick={() => openSlot && place(open, openSlot.slot)}>
                   {openSlot ? `Add at ${openSlot.label}` : empty.length ? 'No open spot fits, or not enough stars' : 'Your squad is full'}
