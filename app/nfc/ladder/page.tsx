@@ -1,7 +1,7 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC, NO_ASSOCIATION } from '@/lib/nfc/config'
 import { showPoints, standings } from '@/lib/nfc/scoring'
-import { nfcDays, nfcGames, nfcGate, nfcLineups, type NfcManager } from '@/lib/nfc/server'
+import { nfcDays, nfcGames, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
 import { dayName } from '@/lib/nfc/window'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -11,13 +11,13 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
   const grade = (await searchParams).grade === 'womens' ? 'womens' : 'mens'
   const { user } = await nfcGate()
   const db = createAdminClient()
-  const [days, games, allLineups, managersRes, staffRes] = await Promise.all([
+  const [days, games, allLineups, allManagers, staffRes] = await Promise.all([
     nfcDays(grade), nfcGames(grade), nfcLineups(grade),
-    db.from('nfc_managers').select('user_id, real_name, team_name, association').order('team_name'),
+    nfcManagers(),
     db.from('profiles').select('id').eq('is_admin', true),
   ])
-  if (managersRes.error || staffRes.error) throw new Error('NFC ladder: could not load the managers')
-  const managers = new Map((managersRes.data as NfcManager[]).map(m => [m.user_id, m]))
+  if (staffRes.error) throw new Error('NFC ladder: could not load the staff list')
+  const managers = new Map(allManagers.map(m => [m.user_id, m]))
   const staff = new Set(staffRes.data.map(s => s.id as string))
 
   // Staff can't win: left out once public. In the preview they rank, so it can be tested.

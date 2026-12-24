@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NFC_PUBLIC, type NfcGrade } from './config'
+import type { RosterPlayer } from './roster'
 import type { Lineup, NfcGame } from './scoring'
 import type { NfcPlayer, Squad } from './squad'
 import type { NfcDay } from './window'
@@ -84,14 +85,53 @@ export async function nfcGames(grade: NfcGrade): Promise<NfcGame[]> {
 }
 
 export async function nfcLineups(grade: NfcGrade, userId?: string): Promise<Lineup[]> {
-  let q = createAdminClient().from('nfc_lineups').select('user_id, day, squad, stars').eq('grade', grade)
-  if (userId) q = q.eq('user_id', userId)
-  const { data, error } = await q
-  if (error) throw new Error(`nfc_lineups: ${error.message}`)
-  return (data ?? []) as Lineup[]
+  return everyRow<Lineup>('nfc_lineups', (from, to) => {
+    let q = createAdminClient().from('nfc_lineups').select('user_id, day, squad, stars').eq('grade', grade)
+    if (userId) q = q.eq('user_id', userId)
+    return q.order('user_id').order('day').range(from, to)
+  })
+}
+
+/* Supabase returns 1,000 rows at most and doesn't say when it has stopped
+   short, so anything that grows with the number of managers is read in pages. */
+const PAGE = 1000
+async function everyRow<T>(what: string, page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const all: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1)
+    if (error) throw new Error(`${what}: ${error.message}`)
+    const rows = (data ?? []) as T[]
+    all.push(...rows)
+    if (rows.length < PAGE) return all
+  }
+}
+
+/* The owner's Players page: everyone, with the flags the public never sees */
+export async function nfcRoster(grade: NfcGrade): Promise<RosterPlayer[]> {
+  const { data, error } = await createAdminClient().from('nfc_players')
+    .select('id, full_name, association, team, positions, stars, named_2027, signed_in, active')
+    .eq('grade', grade).order('stars', { ascending: false }).order('full_name')
+  if (error) throw new Error(`nfc_players: ${error.message}`)
+  return (data ?? []).map(p => ({
+    id: p.id, name: p.full_name, association: p.association, team: p.team, positions: p.positions, stars: p.stars,
+    named: p.named_2027, signed_in: p.signed_in, active: p.active,
+  }))
+}
+
+/* How many managers have each player in a confirmed team, on any day */
+export async function nfcHeld(grade: NfcGrade): Promise<Record<string, number>> {
+  const seen = new Set<string>(), held: Record<string, number> = {}
+  for (const l of await nfcLineups(grade)) for (const id of Object.values(l.squad)) {
+    const key = `${l.user_id} ${id}`
+    if (!seen.has(key)) { seen.add(key); held[id] = (held[id] ?? 0) + 1 }
+  }
+  return held
 }
 
 export type NfcManager = { user_id: string; real_name: string; team_name: string; association: string }
+export const nfcManagers = () => everyRow<NfcManager>('nfc_managers', (from, to) => createAdminClient().from('nfc_managers')
+  .select('user_id, real_name, team_name, association').order('team_name').order('user_id').range(from, to))
+
 export async function nfcManager(userId: string): Promise<NfcManager | null> {
   const { data, error } = await createAdminClient().from('nfc_managers')
     .select('user_id, real_name, team_name, association').eq('user_id', userId).maybeSingle()
