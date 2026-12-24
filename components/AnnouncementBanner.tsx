@@ -9,7 +9,7 @@ import { AKL_NFC_WOMEN, aklNfcBannerLive } from '@/lib/aucklandNfc'
 const KEY = 'gf-ann-akl-nfc-2027-women'
 // /nfs carries its own permanent NFC banner, so the pop-up stays off there
 const EXACT_QUIET = ['/nfs']
-const QUIET_PATHS = ['/admin', '/login', '/register', '/nfs/nfc-teams']
+const QUIET_PATHS = ['/nfc', '/admin', '/login', '/register', '/nfs/nfc-teams']
 
 export default function AnnouncementBanner() {
   const pathname = usePathname()

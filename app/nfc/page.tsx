@@ -1,0 +1,75 @@
+import NfcCard from '@/components/nfc/NfcCard'
+import { KITS, TOURNAMENT_START } from '@/lib/nfc/config'
+import { nfcGate, nfcPlayers, nfcSquad } from '@/lib/nfc/server'
+
+const STEPS = [
+  ['Pick 16', '11 on the field and 5 on the bench. Pitchers, a catcher, infielders, outfielders and a DP.'],
+  ['Spend 100 stars', 'Every player costs 5 to 10 stars. Take the big names, but leave enough to fill all 16 spots.'],
+  ['Change it nightly', 'Swap your bench in every night. Make one transfer on Thursday night and one on Friday night.'],
+]
+
+export default async function NfcHome() {
+  const { user, isAdmin } = await nfcGate()
+  const [mens, squad] = await Promise.all([nfcPlayers('mens', isAdmin), user ? nfcSquad(user.id, 'mens') : null])
+  // One card each from five associations, highest stars first
+  const seen = new Set<string>()
+  const top = mens.filter(p => !seen.has(p.association) && seen.add(p.association)).slice(0, 5)
+  const fan = [top[3], top[1], top[0], top[2], top[4]].filter(Boolean)
+  // eslint-disable-next-line react-hooks/purity -- rendered on the server for each request
+  const days = Math.ceil((TOURNAMENT_START - Date.now()) / 86_400_000)
+
+  return (
+    <>
+      <header style={{ textAlign: 'center', padding: '44px 0 26px' }}>
+        <p className="nfc-narrow" style={{ fontSize: '21px', color: 'var(--nfc-gold)', marginBottom: '12px' }}>National Fastpitch Championship</p>
+        <h1>Four days.<br />One squad.</h1>
+        <p style={{ fontSize: '17px', lineHeight: 1.6, maxWidth: '46ch', margin: '20px auto 24px', color: '#dfe7f8' }}>
+          Pick your team from the best players in the country. 18 to 21 February 2027, Rosedale Park, North Harbour.
+        </p>
+        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <a className="nfc-btn" href="/nfc/team">{squad ? 'Go to my squad' : 'Pick your squad'}</a>
+          <a className="nfc-btn nfc-btn-quiet" href="/nfc/players">See the players</a>
+        </div>
+        {days > 0 && <p className="nfc-narrow" style={{ fontSize: '20px', marginTop: '22px' }}>{days} {days === 1 ? 'day' : 'days'} to go</p>}
+      </header>
+
+      {fan.length > 0 && (
+        <div className="nfc-fan" style={{ padding: '14px 0 58px' }}>
+          {fan.map((p, i) => {
+            const o = i - (fan.length - 1) / 2
+            return (
+              <div key={p.id} style={{ transform: `translateY(${Math.abs(o) * 16}px) rotate(${o * 6}deg)`, zIndex: 5 - Math.abs(o) }}>
+                <NfcCard name={p.name} association={p.association} positions={p.positions} stars={p.stars} />
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      <section className="nfc-panel" style={{ padding: '26px 22px', marginBottom: '16px' }}>
+        <h2 style={{ marginBottom: '20px' }}>How it works</h2>
+        <ol style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '22px' }}>
+          {STEPS.map(([t, d]) => (
+            <li key={t}>
+              <p className="nfc-wide" style={{ fontSize: '19px', color: 'var(--nfc-gold)', marginBottom: '8px' }}>{t}</p>
+              <p style={{ fontSize: '16px', lineHeight: 1.55, color: '#dfe7f8' }}>{d}</p>
+            </li>
+          ))}
+        </ol>
+        <p style={{ marginTop: '20px' }}><a href="/nfc/rules" style={{ color: 'var(--nfc-gold)', fontWeight: 800, textDecoration: 'underline' }}>Read the full rules</a></p>
+      </section>
+
+      <section className="nfc-panel" style={{ padding: '26px 22px' }}>
+        <h2 style={{ marginBottom: '10px' }}>Play for your association</h2>
+        <p style={{ fontSize: '16px', lineHeight: 1.6, color: '#dfe7f8', maxWidth: '62ch', marginBottom: '18px' }}>
+          Choose any association in New Zealand when you enter. The top three managers from each one add up on the association ladder.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(148px, 1fr))', gap: '8px' }}>
+          {Object.entries(KITS).map(([code, k]) => (
+            <span key={code} className="nfc-narrow" style={{ fontSize: '20px', padding: '15px 12px', borderRadius: '10px', background: `linear-gradient(135deg, ${k.light}, ${k.base} 50%, ${k.deep})`, borderBottom: `4px solid ${k.trim}` }}>{k.name}</span>
+          ))}
+        </div>
+      </section>
+    </>
+  )
+}
