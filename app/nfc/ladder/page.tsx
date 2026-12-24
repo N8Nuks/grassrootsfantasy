@@ -1,8 +1,10 @@
 import GradeTabs from '@/components/nfc/GradeTabs'
 import { MIN_MANAGERS_TO_RANK, NFC_PUBLIC } from '@/lib/nfc/config'
 import NfcAvatar from '@/components/nfc/NfcAvatar'
+import SponsorMark from '@/components/nfc/SponsorMark'
 import { showPoints, standings } from '@/lib/nfc/scoring'
 import { nfcDays, nfcGames, nfcCaptains, nfcGate, nfcLineups, nfcManagers } from '@/lib/nfc/server'
+import { PRIZES_BY } from '@/lib/nfc/sponsors'
 import { dayName } from '@/lib/nfc/window'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -43,6 +45,10 @@ export default async function NfcLadder({ searchParams }: { searchParams: Promis
     <>
       <header style={{ padding: '34px 0 16px' }}><h1>Ladders</h1></header>
       <GradeTabs grade={grade} path="/nfc/ladder" />
+      <div className="nfc-panel" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', padding: '14px 18px', margin: '14px 0 0' }}>
+        <span className="nfc-narrow" style={{ fontSize: '17px', color: 'var(--nfc-gold)' }}>Prizes by</span>
+        <SponsorMark sponsor={PRIZES_BY} size={18} />
+      </div>
 
       {started.length > 0 && (
         <section className="nfc-panel" style={box}>

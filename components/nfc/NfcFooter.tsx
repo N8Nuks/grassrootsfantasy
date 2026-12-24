@@ -1,3 +1,6 @@
+import SponsorMark from '@/components/nfc/SponsorMark'
+import { PRIZES_BY } from '@/lib/nfc/sponsors'
+
 export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
   const cols: [string, [string, string][]][] = [
     ['Play', [['Home', '/nfc'], ['My squad', '/nfc/team'], ['Players', '/nfc/players'], ['Ladders', '/nfc/ladder'], ['Records', '/nfc/records'], ['Rules', '/nfc/rules']]],
@@ -14,6 +17,8 @@ export default function NfcFooter({ loggedIn }: { loggedIn: boolean }) {
             <img src="/nfc/snz-logo.webp" alt="Softball New Zealand, Poiuka Aotearoa" width={840} height={313} style={{ width: '170px', height: 'auto', display: 'block', marginBottom: '20px' }} />
             <p className="nfc-wide" style={{ fontSize: '19px' }}>SNZ NFC 2027</p>
             <p style={{ marginTop: '10px', fontSize: '14px', lineHeight: 1.6, color: 'var(--nfc-dim)' }}>18 to 21 February 2027<br />Rosedale Park, North Harbour</p>
+            <p className="nfc-narrow" style={{ fontSize: '17px', color: 'var(--nfc-gold)', margin: '20px 0 6px' }}>Prizes by</p>
+            <SponsorMark sponsor={PRIZES_BY} size={19} />
           </div>
           {cols.map(([title, links]) => (
             <nav key={title} aria-label={title}>
